@@ -3,9 +3,14 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { spawnSync } from 'node:child_process'
 import { c as create } from 'tar'
 import { seedProfile } from '../src/host/seed.js'
 import { editorPaths } from '../src/host/paths.js'
+import { resolveBundledNvim } from '../src/host/bundle.js'
+
+const PACKAGE_ROOT = new URL('../', import.meta.url).pathname
+const bundled = resolveBundledNvim({ packageRoot: PACKAGE_ROOT, platform: 'linux', arch: 'x64' })
 
 test('seedProfile copies config once and extracts the lazy archive', async () => {
   const base = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-seed-'))
@@ -37,6 +42,33 @@ test('seedProfile copies config once and extracts the lazy archive', async () =>
     assert.equal(second.configSeeded, false)
     assert.equal(second.lazySeeded, false)
     assert.equal(readFileSync(join(paths.configDir, 'init.lua'), 'utf8'), 'user edit\n')
+  } finally {
+    rmSync(base, { recursive: true, force: true })
+  }
+})
+
+test('the real package seeds a LazyVim profile that starts without fetching plugins', { skip: bundled.available ? false : bundled.reason }, async () => {
+  const base = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-real-seed-'))
+  const env = {
+    ...process.env,
+    HOME: join(base, 'home'),
+    XDG_CONFIG_HOME: join(base, 'config'),
+    XDG_DATA_HOME: join(base, 'data'),
+    XDG_STATE_HOME: join(base, 'state'),
+    XDG_CACHE_HOME: join(base, 'cache'),
+  }
+  const paths = editorPaths(env, env.HOME)
+  try {
+    const seeded = await seedProfile({ packageRoot: PACKAGE_ROOT, paths })
+    assert.equal(seeded.configSeeded, true)
+    assert.equal(seeded.lazySeeded, true)
+    const result = spawnSync(bundled.path, ['--headless', '-c', "lua local s=require('lazy').stats(); print('LAZY_OK', s.count)", '-c', 'qa!'], {
+      env: { ...env, NVIM_APPNAME: 'dsh-lazyvim' },
+      encoding: 'utf8',
+      timeout: 60_000,
+    })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(`${result.stdout}\n${result.stderr}`, /LAZY_OK 42/u)
   } finally {
     rmSync(base, { recursive: true, force: true })
   }
