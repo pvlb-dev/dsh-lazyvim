@@ -1,0 +1,89 @@
+/** Register the LazyVim tab and the combined LazyVim | Lazygit guide card. */
+import { de, en } from './locales.js'
+import { LazyLine } from './LazyLine.jsx'
+import { LazyVimStarting } from './Starting.jsx'
+import { launchInTerminal } from './launcher.js'
+import { loadLaunchPlan } from './plan.js'
+
+const PLUGIN_ID = 'dsh-lazyvim'
+const TAB_KIND = 'lazyvim'
+const LOCALE_NS = 'lazyvim'
+
+/** Services the Client half needs; the DSH manifest also orders their packages. */
+export const inject = ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'webTerminals']
+
+const CSS_TEXT = __DSH_LAZYVIM_CSS__
+
+/**
+ * @param {any} ctx - Client plugin context.
+ */
+export function apply(ctx) {
+  ctx.effect(() => {
+    const style = document.createElement('style')
+    style.dataset.plugin = PLUGIN_ID
+    style.textContent = CSS_TEXT
+    document.head.append(style)
+    return () => { style.remove() }
+  }, 'dsh-lazyvim: styles')
+
+  ctx.effect(() => ctx.locale.register(LOCALE_NS, { en, de }), 'dsh-lazyvim: locales')
+
+  const t = ctx.locale.bind(LOCALE_NS)
+
+  ctx.effect(() => ctx.sidebarRightTabs.register({
+    id: PLUGIN_ID,
+    kind: TAB_KIND,
+    multiple: true,
+    title: () => t('title'),
+    // No guide entry: dsh-lazygit's entry is replaced with the lazy line, so
+    // the Start guide stays at four entries and keeps its descriptions.
+  }), 'dsh-lazyvim: tab type')
+
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.guide.entry', () => ctx.slots.register({
+    name: 'sidebar.right.tab.guide.entry',
+    key: 'dsh-lazygit',
+    locale: LOCALE_NS,
+  }, LazyLine)), 'dsh-lazyvim: lazy line')
+
+  ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+    name: 'sidebar.right.pane.tab',
+    key: PLUGIN_ID,
+    locale: LOCALE_NS,
+    inject: (sessionId) => {
+      const started = new Set()
+      return {
+        start: async (facadeId, openTerminal) => {
+          if (started.has(facadeId)) return
+          started.add(facadeId)
+          const { plan } = await loadLaunchPlan(sessionId)
+          if (plan.state === 'live') return { message: t('alreadyOpen') }
+          if (plan.state === 'starting') return { message: t('startingAgain') }
+          if (plan.state === 'error') return { message: t('failed') }
+          if (typeof plan.command !== 'string') {
+            started.delete(facadeId)
+            return { message: t('failed') }
+          }
+
+          const before = new Set(ctx.sidebarRight.tabsIn(sessionId)
+            .filter((tab) => tab.kind === 'terminal')
+            .map((tab) => tab.id))
+          try {
+            openTerminal('terminal', { replaceTab: true })
+          } catch {
+            started.delete(facadeId)
+            return { message: t('failed') }
+          }
+          void launchInTerminal({
+            sessionId,
+            before,
+            sidebarRight: ctx.sidebarRight,
+            webTerminals: ctx.webTerminals,
+            title: t('title'),
+            command: plan.command,
+          }).catch(() => {})
+          return { kind: 'opened' }
+        },
+      }
+    },
+  }, LazyVimStarting)), 'dsh-lazyvim: launcher body')
+}

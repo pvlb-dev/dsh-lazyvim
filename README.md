@@ -1,32 +1,111 @@
-# <project>
+# dsh-lazyvim
 
-One paragraph: what this is, who it is for, and what "working" means.
+Open **LazyVim** in DeepSeek Harness from the right sidebar's Start guide. The
+editor runs in the **existing core terminal** in the Session workspace; the
+agent is linked to the same live buffers through `vim_read`, `vim_show` and
+`vim_edit`.
 
-The agent contract is [`AGENTS.md`](AGENTS.md). The detail lives in `AGENTS.d/`,
-a separate private repo that is deliberately not part of this one.
+The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
+editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
+provider and its pinned binary. The core terminal owns the renderer, window
+holds, reconnect and cleanup.
 
-## First five minutes in a new project
+The agent contract is [`AGENTS.md`](AGENTS.md). Private operational knowledge
+lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 
-This repo is a **template**. Create the project repo from it, then:
+## Requirements
+
+- DeepSeek Harness on the 0.2.2 line, or a 0.3.0 release.
+- Linux x64 or arm64 for the bundled Neovim 0.13.0. Another POSIX platform can
+  fall back to a compatible `nvim` on `PATH` (0.11.2 or newer).
+- **dsh-lazygit** installed and selected alongside this bundle. The LazyVim
+  profile is the pair; dsh-lazyvim does not silently activate another bundle's
+  row. dsh-lazygit remains usable alone.
+- A browser-side Nerd Font for LazyVim's icons. The font is not installed by
+  the plugin.
+- For the full language experience: Git and, depending on LazyVim's own
+  checks, a C compiler for Treesitter. LazyVim and its `:checkhealth` show what
+  is optional or missing; the editor is usable without them.
+
+## Install
+
+Build the two local packages and install both as profile bundles, then select
+both. Selecting only dsh-lazyvim gives you the `lazyvim` tab type but no
+Start-guide seat, because that seat belongs to dsh-lazygit's guide entry.
 
 ```bash
-git clone git@git.pvlb.dev:<org>/<project>.git
-cd <project>
-git remote set-url origin git@git.pvlb.dev:<org>/<project>.git
-
-# AGENTS.d/ ships tracked so the clone has the auth instructions.
-# Untrack it, keep the files, and let git ignore the directory from now on.
-git rm -r --cached -q AGENTS.d
-printf 'AGENTS.d/
-' >> .gitignore
-
-git clone git@git.pvlb.dev:agentic/<project> AGENTS.d   # when the knowledge repo exists
-git branch -m master                                   # if the clone came up as main
+cd ~/Projects/dsh-lazygit && npm ci && npm run build
+cd ~/Projects/dsh-lazyvim && npm ci && npm run build
 ```
 
-Then fill the table at the top of `AGENTS.md`, write the first paragraph below,
-apply the labels with `gitea_label_bootstrap {owner, repo, confirm: true}` and
-open the first issue.
+Use **Plugins → Add plugin** or `plugin_manager` with each absolute directory.
+Reload the DSH Web page after the first install.
 
-**Done means:** `git push` works, `git status` does not list `AGENTS.d/`, and the
-first issue is labelled. Not before.
+The package pins Neovim 0.13.0 for Linux x64/arm64 and carries a preinstalled
+LazyVim core and extras plugin set. On first LazyVim use the Host seeds the
+isolated profile at `~/.config/dsh-lazyvim` (and plugin data at
+`~/.local/share/dsh-lazyvim/lazy`) and never touches `~/.config/nvim`.
+
+Language extras are declared in the normal LazyVim file
+`lazyvim.json`: TypeScript/JavaScript, JSON, YAML, Markdown, Python, Docker,
+TOML, debugger core, Prettier and ESLint. The declared extra plugins are already
+in the package. Language servers and tools they need may install on demand
+through Mason. The core editor itself does not send you to a terminal to
+install Neovim.
+
+## Use
+
+Open a Session and the right sidebar's Start guide. Choose **LazyVim** in the
+capsule. A core terminal tab named LazyVim opens in the Session workspace with
+`nvim --listen` and the isolated LazyVim profile. The terminal survives tab and
+Session switches and page reloads while Neovim lives; closing it ends the
+process and unlinks the Session socket lazily.
+
+With both bundles selected, the Lazygit half opens the dsh-lazygit provider.
+dsh-lazygit alone keeps its normal standalone card.
+
+The agent has these tools in the Session's own editor:
+
+- `vim_read` — active file, cursor, visual selection and bounded LSP
+  diagnostics. It reads the live visual selection without changing the buffer.
+- `vim_show` — read-only floating preview of a file or line range without
+  changing the active buffer, cursor, selection or unsaved state.
+- `vim_edit` — replace an inclusive line range in the target buffer, never
+  saving to disk. The change is undoable in Neovim. Review and save it there.
+
+All three are scoped to the calling Session and its workspace. A second Session
+cannot use this Session's editor. If Neovim is not running, they report that.
+
+## First-run notes
+
+- The pinned LazyVim core and declared extra plugins are already in the package.
+  LazyVim may still fetch language servers and tools on demand and shows that
+  work through Mason. User config lives outside the package after seeding.
+- The profile has `checker.enabled = false`; the preinstalled LazyVim core and
+  extras are shipped pinned and without git history, so plugin updates come
+  with the DSH package. Your own additions under `lua/plugins/local.lua` are
+  normal lazy.nvim plugins and can be managed there.
+- A missing C compiler or Treesitter parser does not block the editor. LazyVim's
+  own `:checkhealth` is the place to see language tooling status.
+- The browser needs a Nerd Font. DSH's core terminal has no supported per-panel
+  font family, so this plugin does not patch its DOM or install a browser font.
+
+## Development
+
+```bash
+npm ci
+npm run build
+npm test
+npm run check
+```
+
+The Host and Client are built from `src/` with esbuild; `lib/` is committed.
+The generated `starter/lazy-core.tar.gz` preserves the git metadata of the
+preinstalled plugin set. `bin/nvim/` contains the pinned upstream builds and
+`starter/nvim/` the isolated LazyVim config. CI runs on Forgejo Actions on
+`master` and manual dispatch; there is no `pull_request` trigger.
+
+## License
+
+Apache-2.0 for this plugin. Neovim and LazyVim/its plugin set retain their own
+licences; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

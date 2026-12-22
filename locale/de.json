@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LazyVim",
+    "description": "LazyVim im vorhandenen DeepSeek-Harness-Terminal öffnen, mit dem Agenten verbunden und mit mitgeliefertem Neovim und LazyVim-Kern.",
+    "detail": "docs/DETAIL.de.md"
+  }
+}

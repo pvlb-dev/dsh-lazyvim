@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import test from 'node:test'
+import { parseNvimVersion, buildLaunchCommand, versionAtLeast } from '../src/host/launch.js'
+import { resolveBundledNvim } from '../src/host/bundle.js'
+import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
+import { resolveWorkspacePath } from '../src/host/tools.js'
+import { findOpenedTerminal } from '../src/client/launcher.js'
+import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
+
+const PACKAGE_ROOT = new URL('../', import.meta.url).pathname
+
+test('parseNvimVersion accepts real Neovim output', () => {
+  assert.deepEqual(parseNvimVersion('NVIM v0.13.0\nBuild type: Release'), {
+    major: 0,
+    minor: 13,
+    patch: 0,
+    text: '0.13.0',
+  })
+  assert.equal(parseNvimVersion('no version'), null)
+})
+
+test('versionAtLeast compares all three components', () => {
+  assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.2'), '0.11.2'), true)
+  assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.1'), '0.11.2'), false)
+  assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.13.0'), '0.11.2'), true)
+})
+
+test('bundled Neovim manifest verifies the extracted x64 build', () => {
+  const result = resolveBundledNvim({ packageRoot: PACKAGE_ROOT, platform: 'linux', arch: 'x64' })
+  assert.equal(result.available, true, result.reason)
+  assert.equal(result.version, '0.13.0')
+  assert.match(result.path, /bin\/nvim\/0\.13\.0\/linux-x64\/bin\/nvim$/u)
+})
+
+test('socket paths are short, stable and session-specific', () => {
+  const paths = editorPaths({}, '/home/test')
+  const a = sessionSocketPath('session-a', paths)
+  const b = sessionSocketPath('session-a', paths)
+  const c = sessionSocketPath('session-b', paths)
+  assert.equal(a, b)
+  assert.notEqual(a, c)
+  assert.ok(a.length < 100)
+  assert.match(a, /[0-9a-f]{16}\.sock$/u)
+})
+
+test('workspace paths reject a symlink escape', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-work-'))
+  const outside = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-out-'))
+  try {
+    writeFileSync(join(root, 'inside.txt'), 'ok')
+    writeFileSync(join(outside, 'outside.txt'), 'no')
+    symlinkSync(join(outside, 'outside.txt'), join(root, 'escape.txt'))
+    assert.equal(resolveWorkspacePath(root, 'inside.txt').path, join(root, 'inside.txt'))
+    assert.throws(() => resolveWorkspacePath(root, 'escape.txt'), /outside this Session workspace/u)
+    assert.throws(() => resolveWorkspacePath(root, join(outside, 'outside.txt')), /outside this Session workspace/u)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+    rmSync(outside, { recursive: true, force: true })
+  }
+})
+
+test('launch command quotes paths and passes the socket once', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-lazyvim launch '))
+  try {
+    const fake = join(root, 'fake nvim')
+    writeFileSync(fake, '#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    chmodSync(fake, 0o755)
+    const socket = join(root, 'a socket.sock')
+    const command = buildLaunchCommand({
+      nvimPath: fake,
+      socketPath: socket,
+      env: { configHome: join(root, 'config'), dataHome: join(root, 'data'), stateHome: join(root, 'state'), cacheHome: join(root, 'cache') },
+    })
+    const result = spawnSync('/bin/sh', ['-c', command], { encoding: 'utf8', timeout: 10_000 })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /--listen\n.*a socket\.sock/isu)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('client plan validation rejects malformed Host replies', () => {
+  assert.deepEqual(sanitizePlan({ state: 'ready', command: 'nc' }), { state: 'ready', command: 'nc', sessionId: undefined })
+  assert.equal(sanitizePlan({ state: 'ready' }).state, 'error')
+  assert.equal(sanitizePlan({ state: 'wat', command: 'x' }).state, 'error')
+})
+
+test('findOpenedTerminal includes a new terminal and ignores the old one', async () => {
+  assert.equal(findOpenedTerminal(new Set(['old']), [{ id: 'old', kind: 'terminal' }, { id: 'new', kind: 'terminal' }])?.id, 'new')
+  assert.equal(findOpenedTerminal(new Set(['old']), [{ id: 'old', kind: 'terminal' }]), undefined)
+})
+
+test('loadLaunchPlan posts the Session id and sanitizes the reply', async () => {
+  let request
+  const reply = await loadLaunchPlan('abc', {
+    fetchImpl: async (url, init) => {
+      request = { url, init }
+      return new Response(JSON.stringify({ state: 'ready', command: 'nvim --listen /tmp/x', sessionId: 'abc' }), { status: 200 })
+    },
+  })
+  assert.equal(request.url, '/dsh-lazyvim/launch')
+  assert.equal(request.init.method, 'POST')
+  assert.deepEqual(JSON.parse(request.init.body), { sessionId: 'abc' })
+  assert.equal(reply.plan.state, 'ready')
+})

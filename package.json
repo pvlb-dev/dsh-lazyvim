@@ -1,0 +1,88 @@
+{
+  "name": "dsh-lazyvim",
+  "version": "0.1.0",
+  "description": "Open LazyVim in DeepSeek Harness's existing core terminal and link the agent to the same live buffers.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib/",
+    "bin/",
+    "starter/",
+    "locale/",
+    "docs/",
+    "LICENSES/",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "license": "Apache-2.0",
+  "author": "dsh <dsh@pvlb.dev>",
+  "homepage": "https://git.pvlb.dev/dsh-plugins/dsh-lazyvim#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://git.pvlb.dev/dsh-plugins/dsh-lazyvim.git"
+  },
+  "bugs": {
+    "url": "https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues"
+  },
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.2.2-rc.5 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "dsh-lazygit": ">=0.1.0 <0.2.0"
+  },
+  "peerDependenciesMeta": {
+    "dsh-lazygit": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@msgpack/msgpack": "^3.1.2",
+    "tar": "^7.5.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify:package": "node scripts/check-package.mjs",
+    "check": "npm run build && node --check lib/index.js && node --check lib/client.js && npm test && npm run verify:package"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-api-terminal-controller",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-sidebar-terminal"
+      ]
+    }
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "lazyvim",
+    "neovim",
+    "editor",
+    "terminal"
+  ]
+}

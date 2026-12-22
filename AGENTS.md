@@ -1,16 +1,13 @@
-# AGENTS.md — {{project}} on srvbtw
-
-> **Fill this table in before you start. Everything else in this file already
-> works.** Six values, and an agent can work without asking a single question.
+# AGENTS.md — dsh-lazyvim on srvbtw
 
 | field | value |
 |---|---|
-| project | `<name>` |
-| purpose | `<one line: what it is and what "working" means>` |
-| org / repo | `<org>/<name>` |
-| origin | `git@git.pvlb.dev:<org>/<name>.git` |
-| knowledge repo | `git@git.pvlb.dev:agentic/<name>.git` |
-| package | `none` / `pypi:<name>` / `npm:@pvlb/<name>` / `forgejo:<org>/<name>` |
+| project | dsh-lazyvim |
+| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_show` and `vim_edit` operate on the same live buffers |
+| org / repo | `dsh-plugins/dsh-lazyvim` |
+| origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
+| knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
+| package | `npm:dsh-lazyvim` (planned; no release yet) |
 
 You are **Deeps**; the operator is **Master**. The machine manual is the `ops`
 wiki. **This file wins over it** on anything project-specific — and the wiki is
@@ -19,28 +16,40 @@ still the place to look for machine facts this file does not carry.
 **This file is a map, not the manual.** It carries the contract, the house
 rules, the trigger table and the traps that bite first.
 
+## What this is
+
+`dsh-lazyvim` is a DSH Web bundle that opens Neovim with LazyVim from the right
+sidebar's Start guide, using the **existing core terminal** as the editor
+surface. It links the calling Session to that editor over Neovim RPC and
+provides `vim_read`, `vim_show` and `vim_edit`.
+
+The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
+`dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
+capsule; it does not add a fifth guide entry or activate another bundle's row.
+`dsh-lazygit` remains usable alone. Neovim (Linux x64/arm64), the LazyVim core
+and the declared extra plugins are bundled and pinned. Optional language tools
+are shown through LazyVim's own health; the first open must not send the user
+to a terminal for a package scavenger hunt. See `AGENTS.d/architecture.md`.
+
 ## AGENTS.d — the private knowledge repo, not part of this repo
 
-`AGENTS.d/` is a **separate private clone**. This template ships a starter copy so
-a new project has the auth instructions immediately; **it must be untracked in the
-new project**, see *First five minutes*.
+`AGENTS.d/` is a **separate private clone**, in `.gitignore`, never committed here:
 
 ```bash
-git clone <knowledge repo from the table above> AGENTS.d
+git clone git@git.pvlb.dev:agentic/dsh-lazyvim.git AGENTS.d
 ```
 
-**Do not clone `agentic/deepseed-*` as AGENTS.d.** Those are the templates this
-repo was created from. Cloning one succeeds and gives you the seed's notes, not
-this project's — dead links that look loaded. If the knowledge repo does not
-exist yet, say so instead of guessing.
+**Do not clone `agentic/deepseed-*` as AGENTS.d.** Those are templates. Cloning
+one gives the seed's notes, not this project's. If the knowledge repo cannot be
+reached, say so instead of guessing.
 
 | file | holds |
 |---|---|
-| `AGENTS.d/GIT.md` | commit identity, signing, auth, key locations (ships with the template) |
-| `AGENTS.d/forge.md` | this project's CI reality: which workflows, which secrets, which registry |
-| `AGENTS.d/architecture.md` | how it is put together and why |
-| `AGENTS.d/deployment.md` | where it runs, how it gets there |
-| `AGENTS.d/gotchas.md` | things that cost a round, so they do not cost two |
+| `AGENTS.d/GIT.md` | commit identity, signing, tokens, the box's SSH workaround |
+| `AGENTS.d/forge.md` | CI, package identity, bundled assets, deferred release path |
+| `AGENTS.d/architecture.md` | bundle composition, terminal handoff, Neovim/RPC bridge |
+| `AGENTS.d/deployment.md` | local profile installation and the operator smoke checklist |
+| `AGENTS.d/gotchas.md` | terminal ownership, client composition, fonts, RPC traps |
 
 **If a document named here is absent, this file stands.** `AGENTS.d/forge.md` wins
 over the house rules *once it exists*; until then, the house rules below are the
@@ -105,10 +114,10 @@ authority, not a reason to stop.
 - **The agent may tag on a green `master`.** Shipping a version is not an
   operator-only action; creating repo secrets is (see `AGENTS.d/forge.md`).
 
-`.forgejo/workflows/ci.yml` in this repo is a **skeleton, not a green build** — its
-only step is `exit 1` on purpose, so nothing false is asserted.
-
-When the first release is due, copy all four from **`dsh-plugins/dsh-gitea@master`**:
+`.forgejo/workflows/ci.yml` is the real check job: one Node 24 job that builds,
+runs the unit and bundled-Neovim tests, and verifies the packed artifact. It is
+not a skeleton. When the first release is due, copy all four from
+**`dsh-plugins/dsh-gitea@master`**:
 `ci.yml`, `publish.yml`, `publish-npmjs.yml`, `release.yml`, plus
 `scripts/release-notes.mjs` (the release job needs it, and it reads
 `CHANGELOG.md`). Then **replace the hardcoded namespace and package name** — the
@@ -126,7 +135,7 @@ Add a row the first time a task makes you read a file twice.
 | how it runs, where, and how it gets updated | `AGENTS.d/deployment.md` |
 | a machine problem, not a code problem | the table in *The contract* |
 | something that broke once already | `AGENTS.d/gotchas.md` |
-| git identity, signing, credentials | `GIT.md` (and `AGENTS.d/GIT` once it exists) |
+| git identity, signing, credentials | `AGENTS.d/GIT.md` |
 | what is open and who owns it | the Forgejo issues |
 
 ## The traps that bite first on srvbtw
@@ -148,33 +157,37 @@ Add a row the first time a task makes you read a file twice.
 
 ```text
 AGENTS.md               this map
-README.md               what this is
-.gitignore              build/editor noise; AGENTS.d/ is added per project
-.forgejo/workflows/     CI; ci.yml is a skeleton, red on purpose
-AGENTS.d/               private knowledge clone (tracked here, untracked per project)
+README.md               what this is and how to install it
+.gitignore              AGENTS.d/ and build/staging noise
+.forgejo/workflows/     CI; one real Node 24 check job
+AGENTS.d/               private knowledge clone (ignored, never committed)
   GIT.md                auth and signing
-  input/                the drop box, gitignored contents
+  architecture.md       bundle, terminal handoff, Neovim and agent RPC
+  deployment.md         local profile installation and smoke checks
+  forge.md              CI, package and release reality
+  gotchas.md            traps that cost a round
+src/                    Host and Client sources
+starter/nvim/           isolated LazyVim starter (extras in lazyvim.json)
+starter/lazy-core.tar.gz  pinned LazyVim core + extras plugin set
+bin/nvim/               pinned Neovim trees and manifest
+scripts/                build and package checks
+test/                   unit, seed and real-Neovim tests
+lib/                    generated Host and Client bundles (committed)
 ```
 
-## First five minutes
+## Working commands
 
 ```bash
-git remote set-url origin <origin from the table above>
-git branch -m master                 # if the clone came up as main
-
-# AGENTS.d/ ships tracked so the clone has the auth instructions. It must not be
-# tracked in the project: untrack it, keep the files, and ignore the directory.
-git rm -r --cached -q AGENTS.d
-printf 'AGENTS.d/
-' >> .gitignore
+npm ci
+npm run build
+npm test
+npm run check
 ```
 
-Then: fill the table at the top, write `README.md`'s first paragraph, replace
-`AGENTS.d/GIT.md` with this project's own knowledge clone when one exists, apply
-the label set **to this repo** with `gitea_label_bootstrap {owner, repo, confirm:
-true}` (labels are per repo in Forgejo, there is no org-wide operation), and open
-the first issue. **Setup is complete when `git push` works, `git status` does not
-list `AGENTS.d/`, and the first issue is labelled.** Not before.
+Install the local checkout through the DSH plugin manager and select both
+dsh-lazygit and dsh-lazyvim. The Web client needs a page refresh after a new
+client bundle is installed. Details and the smoke checklist live in
+`AGENTS.d/deployment.md`.
 
 ## House rule: keep this file small
 

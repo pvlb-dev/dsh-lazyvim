@@ -1,7 +1,8 @@
 name: CI
 
-# Deliberately no pull_request trigger: the runner hands every job the host
-# Docker socket, so only maintainer-controlled events may execute a workflow.
+# No pull_request trigger on purpose: the shared Forgejo runner gives job
+# containers the host's Docker socket, so only maintainer-controlled events
+# (push to master, manual dispatch) may execute a workflow here.
 on:
   push:
     branches: [master]
@@ -10,11 +11,26 @@ on:
 jobs:
   check:
     runs-on: docker
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      # Replace with the project's real toolchain. Keep the job under ~1 GB.
-      - name: Build and test
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.3"
+
+      - name: Tool versions
         run: |
-          echo "replace this step"
-          exit 1
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Build, test and verify the package
+        run: npm run check
+
+      - name: Check committed build outputs
+        run: git diff --exit-code -- lib

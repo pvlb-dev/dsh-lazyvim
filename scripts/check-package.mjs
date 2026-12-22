@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/** Verify the packed artifact, bundled runtime and absence of private knowledge. */
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { list } from 'tar'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const manifest = JSON.parse(readFileSync(join(root, 'bin', 'nvim', 'manifest.json'), 'utf8'))
+const cache = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-npm-cache-'))
+
+try {
+  const raw = execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+    cwd: root,
+    env: { ...process.env, npm_config_cache: cache, npm_config_update_notifier: 'false', npm_config_logs_dir: join(cache, 'logs') },
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    maxBuffer: 64 * 1024 * 1024,
+  })
+  const parsed = JSON.parse(raw)
+  const packed = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]
+  assert.equal(packed.name, packageJson.name)
+  assert.equal(packed.version, packageJson.version)
+  assert.ok(packed.unpackedSize < 250 * 1024 * 1024, 'unexpected package growth')
+
+  const files = new Map(packed.files.map((file) => [file.path, file]))
+  for (const required of [
+    'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
+    'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/de.json',
+    'docs/DETAIL.md', 'docs/DETAIL.de.md', 'lib/index.js', 'lib/client.js',
+    'bin/nvim/manifest.json', 'bin/nvim/0.13.0/linux-x64/bin/nvim', 'bin/nvim/0.13.0/linux-arm64/bin/nvim',
+    'starter/lazy-core.tar.gz', 'starter/nvim/init.lua', 'starter/nvim/lazyvim.json',
+    'starter/nvim/lazy-lock.json', 'starter/nvim/lua/plugins/local.lua',
+  ]) {
+    assert.ok(files.has(required), `missing from package: ${required}`)
+  }
+  for (const path of files.keys()) {
+    assert.ok(!path.startsWith('AGENTS.d/'), 'private knowledge leaked into the package')
+    assert.ok(!path.startsWith('node_modules/'), 'node_modules leaked into the package')
+  }
+
+  for (const [key, expectedMachine] of Object.entries({ 'linux-x64': 62, 'linux-arm64': 183 })) {
+    const asset = manifest.assets[key]
+    assert.ok(asset, `missing manifest asset ${key}`)
+    const binaryPath = `bin/nvim/${manifest.version}/${key}/bin/nvim`
+    const packedFile = files.get(binaryPath)
+    assert.ok(packedFile, `missing bundled Neovim ${key}`)
+    assert.equal(packedFile.mode & 0o111, 0o111, `${key} lost its executable bit`)
+    const binary = readFileSync(join(root, binaryPath))
+    assert.equal(binary.readUInt16LE(18), expectedMachine, `${key} has the wrong ELF machine`)
+    assert.equal(createHash('sha256').update(binary).digest('hex'), asset.binarySha256, `${key} checksum differs`)
+  }
+
+  const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+  assert.match(client, /window\.__ModuleLoader__\.load\(\{/u)
+  assert.match(client, /id: "dsh-lazyvim"/u)
+  assert.doesNotMatch(client, /require\("@deepseek-ai\//u, 'the Client must not require a DSH package')
+
+  const host = readFileSync(join(root, 'lib', 'index.js'), 'utf8')
+  assert.match(host, /export \{[\s\S]*\bapply\b/u)
+  assert.match(host, /PACKAGE_ROOT = fileURLToPath\(new URL\("\.\.\/", import\.meta\.url\)\)/u)
+
+  let hasLazyManager = false
+  let hasLazyVim = false
+  await list({
+    file: join(root, 'starter', 'lazy-core.tar.gz'),
+    onReadEntry(entry) {
+      if (entry.path === 'lazy/lazy.nvim/lua/lazy/init.lua') hasLazyManager = true
+      if (entry.path === 'lazy/LazyVim/lua/lazyvim/init.lua') hasLazyVim = true
+      if (entry.path.includes('/.git/')) throw new Error('unexpected git metadata in the seeded plugin archive')
+    },
+  })
+  assert.equal(hasLazyManager, true, 'lazy.nvim is missing from the LazyVim seed')
+  assert.equal(hasLazyVim, true, 'LazyVim is missing from the LazyVim seed')
+  assert.ok(existsSync(join(root, 'src', 'host', 'index.js')))
+
+  console.log(`verified ${packed.filename}: ${packed.files.length} files, ${packed.size} bytes packed, ${packed.unpackedSize} bytes unpacked`)
+} finally {
+  rmSync(cache, { recursive: true, force: true })
+}

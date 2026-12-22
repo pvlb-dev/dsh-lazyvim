@@ -1,0 +1,34 @@
+# LazyVim for DSH
+
+LazyVim in DeepSeek Harness's existing core terminal, with the agent linked to
+the same editor.
+
+The Start guide shows one **LazyVim | Lazygit** capsule. Selecting LazyVim
+opens a normal core terminal in the Session workspace, starts Neovim with the
+isolated `dsh-lazyvim` profile and names the tab LazyVim. Lazygit remains
+provided by the installed dsh-lazygit bundle. The LazyVim profile is the pair
+of both bundles; dsh-lazyvim does not replace the core terminal.
+
+## What is included
+
+- Neovim 0.13.0, pinned for Linux x64 and arm64, with archive and binary
+  checksums. A compatible system `nvim` is the fallback.
+- The pinned LazyVim starter, core and default extra plugins. The language
+  extras live in the normal `lazyvim.json`, so the good defaults load without a
+  custom `lua/plugins/` tree.
+- Default language extras: TypeScript/JavaScript, JSON, YAML, Markdown, Python,
+  Docker, TOML, debugger core, Prettier and ESLint.
+- Agent tools `vim_read`, `vim_show` and `vim_edit` over the Session's Neovim
+  RPC socket.
+
+## Boundaries
+
+The plugin does not own a terminal renderer, window holds or reconnect loop.
+Those stay with the core terminal. The editor tools are Session- and
+workspace-scoped; edits are unsaved buffer changes, not silent file writes.
+DSH has no supported per-terminal font family, so a Nerd Font belongs in the
+browser; LazyVim's own `:checkhealth` reports missing optional language
+tooling.
+
+The bundled profile needs dsh-lazygit installed and selected. See the README
+for the local install and first-run notes.

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "name": "nvim",
+  "version": "0.13.0",
+  "assets": {
+    "linux-x64": {
+      "archive": "nvim-linux-x86_64.tar.gz",
+      "archiveSha256": "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0",
+      "binarySha256": "6a8e5883a57c13d66972db92cbef70b6a2c90402f7ec11766b46f2b212097942",
+      "binarySize": 11440352
+    },
+    "linux-arm64": {
+      "archive": "nvim-linux-arm64.tar.gz",
+      "archiveSha256": "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
+      "binarySha256": "54e360067387084d47eb1fe4c491e4b27ce520e3dfadd6fefe82d827e6a8188a",
+      "binarySize": 11363448
+    }
+  }
+}
