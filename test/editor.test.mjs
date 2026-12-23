@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import test from 'node:test'
 import { resolveBundledNvim } from '../src/host/bundle.js'
 import { isSocketLive, nvimRequest } from '../src/host/rpc.js'
-import { editEditor, readEditor, revealEditor, showEditor } from '../src/host/tools.js'
+import { editEditor, notifyEditor, readEditor, showEditor } from '../src/host/tools.js'
 
 const nvim = resolveBundledNvim({ packageRoot: new URL('../', import.meta.url).pathname, platform: 'linux', arch: 'x64' })
 
@@ -61,7 +61,7 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
     assert.equal(selected.selection?.end_line, 3)
     assert.match(selected.selection?.text ?? '', /one\ntwo\nthree/u)
 
-    const shown = await showEditor({ socket, workspace, path: other, line: 1, end_line: 2 })
+    const shown = await notifyEditor({ socket, workspace, path: other, line: 1, end_line: 2 })
     assert.equal(shown.shown, true)
     const afterShow = await readEditor({ socket, workspace })
     assert.equal(afterShow.mode, selected.mode)
@@ -93,11 +93,11 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
     assert.equal(afterUndo.modified, false)
     assert.deepEqual(await nvimRequest(socket, 'nvim_buf_get_lines', [0, 0, -1, false]), ['one', 'two', 'three', 'four'])
 
-    await assert.rejects(() => showEditor({ socket, workspace, path: outside }), /outside this Session workspace/u)
+    await assert.rejects(() => notifyEditor({ socket, workspace, path: outside }), /outside this Session workspace/u)
     await assert.rejects(() => editEditor({ socket, workspace, path: outside, start_line: 1, end_line: 1, lines: [] }), /outside this Session workspace/u)
 
     const otherBefore = readFileSync(other, 'utf8')
-    const revealed = await revealEditor({ socket, workspace, path: other, line: 2, end_line: 2, col: 3 })
+    const revealed = await showEditor({ socket, workspace, path: other, line: 2, end_line: 2, col: 3 })
     assert.equal(revealed.opened, true)
     assert.equal(revealed.marked, true)
     assert.equal(revealed.focused, true)
@@ -112,14 +112,14 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
     assert.equal(marks.length, 1)
     assert.equal(readFileSync(other, 'utf8'), otherBefore)
 
-    const switched = await revealEditor({ socket, workspace, path: file, line: 3 })
+    const switched = await showEditor({ socket, workspace, path: file, line: 3 })
     assert.equal(switched.opened, false)
     const returned = await readEditor({ socket, workspace })
     assert.equal(returned.path, file)
     assert.equal(returned.cursor.line, 3)
 
-    await assert.rejects(() => revealEditor({ socket, workspace, path: outside, line: 1 }), /outside this Session workspace/u)
-    await assert.rejects(() => revealEditor({ socket, workspace, path: join(workspace, 'missing.lua'), line: 1 }), /not found/u)
+    await assert.rejects(() => showEditor({ socket, workspace, path: outside, line: 1 }), /outside this Session workspace/u)
+    await assert.rejects(() => showEditor({ socket, workspace, path: join(workspace, 'missing.lua'), line: 1 }), /not found/u)
   } finally {
     child.kill('SIGTERM')
     await delay(100)

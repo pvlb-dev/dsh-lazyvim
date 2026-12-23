@@ -2,7 +2,7 @@
 import { existsSync, realpathSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { EDIT_LUA, READ_LUA, REVEAL_LUA, SHOW_LUA } from './lua.js'
+import { EDIT_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
 import { isSocketLive, nvimLua } from './rpc.js'
 import { isInside, sessionSocketPath } from './paths.js'
 
@@ -101,7 +101,7 @@ export async function readEditor({ socket, workspace, signal }) {
 /**
  * @param {{ socket: string, workspace: string, path: string, line?: number, end_line?: number, col?: number, signal?: AbortSignal }} options
  */
-export async function showEditor({ socket, workspace, path, line, end_line, col, signal }) {
+export async function notifyEditor({ socket, workspace, path, line, end_line, col, signal }) {
   const rangeStart = optionalInt(line, 'line') ?? 1
   const rangeEndInput = optionalInt(end_line, 'end_line')
   if (rangeEndInput !== undefined && rangeEndInput < rangeStart) throw new Error('end_line must not be before line')
@@ -110,14 +110,14 @@ export async function showEditor({ socket, workspace, path, line, end_line, col,
   const start = rangeStart
   const end = rangeEndInput ?? null
   await connect(socket, signal)
-  const result = await nvimLua(socket, SHOW_LUA, [target.path, start, end, optionalInt(col, 'col') ?? 1], { signal })
+  const result = await nvimLua(socket, NOTIFY_LUA, [target.path, start, end, optionalInt(col, 'col') ?? 1], { signal })
   return { ...result, relative_path: withRelative(target.root, target.path) }
 }
 
 /**
  * @param {{ socket: string, workspace: string, path: string, line: number, end_line?: number, col?: number, signal?: AbortSignal }} options
  */
-export async function revealEditor({ socket, workspace, path, line, end_line, col, signal }) {
+export async function showEditor({ socket, workspace, path, line, end_line, col, signal }) {
   const start = requiredInt(line, 'line')
   const rangeEndInput = optionalInt(end_line, 'end_line')
   if (rangeEndInput !== undefined && rangeEndInput < start) throw new Error('end_line must not be before line')
@@ -125,7 +125,7 @@ export async function revealEditor({ socket, workspace, path, line, end_line, co
   const target = resolveWorkspacePath(workspace, path, { mustExist: true })
   if (statSync(target.path).isDirectory()) throw new Error('path is a directory')
   await connect(socket, signal)
-  const result = await nvimLua(socket, REVEAL_LUA, [
+  const result = await nvimLua(socket, SHOW_LUA, [
     target.path,
     start,
     rangeEndInput ?? start,
@@ -175,7 +175,7 @@ export function registerTools(scope, { paths, starter }) {
     return scope.workingDirectory.get(session)
   }
 
-  const startForReveal = async (exec, socket) => {
+  const startForShow = async (exec, socket) => {
     const session = exec.agent?.session
     if (session === undefined) throw new Error('vim tools require an agent Session')
     if (scope.typertGateway?.hasLiveClient?.() !== true) {
@@ -220,8 +220,8 @@ export function registerTools(scope, { paths, starter }) {
       },
     },
     {
-      name: 'vim_show',
-      description: 'Show a file or line range in the Session\'s live LazyVim editor in a read-only floating preview. It does not change the active buffer, cursor, selection or unsaved state.',
+      name: 'vim_notify',
+      description: 'Notify the Session\'s live LazyVim editor with a read-only floating preview of a file or line range. It does not change the active buffer, cursor, selection or unsaved state. Use vim_show when the person should be taken to the real file.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -236,7 +236,7 @@ export function registerTools(scope, { paths, starter }) {
       output: OUTPUT,
       timeoutMs: 10_000,
       async execute(args, exec) {
-        return await showEditor({
+        return await notifyEditor({
           socket: socketFor(exec),
           workspace: workspaceFor(exec),
           path: requireString(args?.path, 'path'),
@@ -248,8 +248,8 @@ export function registerTools(scope, { paths, starter }) {
       },
     },
     {
-      name: 'vim_reveal',
-      description: 'Reveal a file and line range in the Session\'s LazyVim editor: open or focus the real buffer, put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_show for a non-intrusive floating preview.',
+      name: 'vim_show',
+      description: 'Show a file and line range in the Session\'s LazyVim editor: open or focus the real buffer, put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_notify for a non-intrusive floating preview.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -276,11 +276,11 @@ export function registerTools(scope, { paths, starter }) {
           signal: exec.signal,
         }
         try {
-          return await revealEditor(request)
+          return await showEditor(request)
         } catch (error) {
           if (!(error instanceof Error) || error.message !== NO_EDITOR) throw error
-          await startForReveal(exec, socket)
-          return await revealEditor(request)
+          await startForShow(exec, socket)
+          return await showEditor(request)
         }
       },
     },
@@ -324,7 +324,7 @@ export function registerTools(scope, { paths, starter }) {
     text: [
       'The Session can have a live LazyVim/Neovim editor.',
       'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
-      'vim_show creates a read-only preview without moving the active buffer or selection. Use vim_reveal when you want the person to look at a specific place: it opens or focuses that file in the real editor, moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_reveal starts LazyVim in a new core terminal tab when the Web client is open.',
+      'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens or focuses that file in the real editor, moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
       'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',
       'These tools are scoped to this Session and its workspace; a second Session must not reach this editor.',
     ].join(' '),

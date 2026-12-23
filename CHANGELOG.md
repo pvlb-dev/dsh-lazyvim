@@ -2,10 +2,13 @@
 
 ## 0.3.0 — unreleased
 
-- Add `vim_reveal`: open/focus the real file in LazyVim at a line or range, move
-  the cursor and mark the range without editing text. It intentionally leaves
-  visual/insert mode; `vim_show` remains the non-intrusive floating preview.
-- When no editor is live, `vim_reveal` starts LazyVim in a new core terminal tab
+- Rename the tools: the read-only floating preview `vim_show` is now
+  `vim_notify`; the real-file reveal `vim_reveal` is now `vim_show`. Behavior
+  and parameters are unchanged.
+- `vim_show` opens/focuses the real file at a line or range, moves the cursor and
+  marks the range without editing text. It intentionally leaves visual/insert
+  mode; `vim_notify` remains the non-intrusive floating preview.
+- When no editor is live, `vim_show` starts LazyVim in a new core terminal tab
   through the same launch path as the guide, using a user terminal and a client
   terminal watcher. The guide and agent start share a reservation and cannot
   start two editors.

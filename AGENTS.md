@@ -3,7 +3,7 @@
 | field | value |
 |---|---|
 | project | dsh-lazyvim |
-| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_show`, `vim_reveal` and `vim_edit` operate on the same live buffers |
+| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_notify`, `vim_show` and `vim_edit` operate on the same live buffers |
 | org / repo | `dsh-plugins/dsh-lazyvim` |
 | origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
@@ -17,7 +17,7 @@ rules, the trigger table and the traps that bite first.
 `dsh-lazyvim` is a DSH Web bundle that opens Neovim with LazyVim from the right
 sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
-provides `vim_read`, `vim_show`, `vim_reveal` and `vim_edit`.
+provides `vim_read`, `vim_notify`, `vim_show` and `vim_edit`.
 
 The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
@@ -135,9 +135,9 @@ Add a row the first time a task makes you read a file twice.
   serves images only; the regular Nerd Font is on the Host route.
 - **Seeding never overwrites.** New starter defaults apply only to fresh
   profiles; merge them into an existing profile by hand.
-- **`vim_show` is read-only.** It must preserve the active buffer, cursor,
+- **`vim_notify` is read-only.** It must preserve the active buffer, cursor,
   visual selection and unsaved state; keep the real-Neovim tests.
-- **`vim_reveal` is intentionally intrusive.** It opens/focuses the real buffer,
+- **`vim_show` is intentionally intrusive.** It opens/focuses the real buffer,
   moves the cursor and marks the range, but never edits text. Without a live
   editor it starts LazyVim in a new core terminal tab through the guide's launch
   reservation and a user terminal; do not add a second terminal owner.

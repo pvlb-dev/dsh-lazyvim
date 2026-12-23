@@ -85,7 +85,7 @@ local result = {
 return vim.json.encode(result)
 `
 
-export const SHOW_LUA = String.raw`
+export const NOTIFY_LUA = String.raw`
 local path, start_line, end_line, col = ...
 
 local function same_path(a, b)
@@ -197,7 +197,7 @@ return vim.json.encode({
 })
 `
 
-export const REVEAL_LUA = String.raw`
+export const SHOW_LUA = String.raw`
 local path, line, end_line, col = ...
 
 local function same_path(a, b)
