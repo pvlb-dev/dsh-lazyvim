@@ -19,8 +19,9 @@ starter. LazyVim is Apache-2.0; its licence is in
 
 ## JetBrainsMono Nerd Font 3.5.1
 
-The four TTF files in `assets/fonts/` are the `JetBrainsMono Nerd Font` family
-from [Nerd Fonts v3.5.1](https://github.com/ryanoasis/nerd-fonts), patched from
+The TTF file in `assets/fonts/` is the Regular face of the
+`JetBrainsMono Nerd Font` family from
+[Nerd Fonts v3.5.1](https://github.com/ryanoasis/nerd-fonts), patched from
 JetBrains Mono. Both the base font and the patched family are under the SIL Open
 Font License 1.1. See
 [`LICENSES/jetbrains-mono-OFL.txt`](LICENSES/jetbrains-mono-OFL.txt) and

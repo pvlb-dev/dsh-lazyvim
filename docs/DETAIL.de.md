@@ -16,8 +16,8 @@ Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal.
 - Der gepinnte LazyVim-Starter, der Kern und die Standard-Extra-Plugins. Profil
   und Extras liegen in der normalen `lazyvim.json`; die guten Defaults laden
   ohne eigenes `lua/plugins/`-Verzeichnis.
-- JetBrainsMono Nerd Font 3.5.1, als Client-Asset ausgeliefert und über DSHs
-  Terminal-Schriftart-Einstellung gewählt.
+- JetBrainsMono Nerd Font 3.5.1 Regular, über eine feste Host-Route
+  ausgeliefert und über DSHs Terminal-Schriftart-Einstellung gewählt.
 - Standard-Extras: TypeScript/JavaScript, JSON, YAML, Markdown, Python, Docker,
   TOML, Debugger-Kern, Prettier und ESLint.
 - Agentenwerkzeuge `vim_read`, `vim_show` und `vim_edit` über den RPC-Socket

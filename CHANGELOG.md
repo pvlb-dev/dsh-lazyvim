@@ -4,5 +4,6 @@
 
 - First LazyVim profile: core terminal, bundled Neovim, LazyVim core plugin seed,
   language extras, Session-scoped editor sockets and `vim_read`/`vim_show`/`vim_edit`.
-- Bundle JetBrainsMono Nerd Font and select it through DSH's terminal-font setting.
+- Bundle the Regular JetBrainsMono Nerd Font face, serve it from a fixed Host
+  route, and select it through DSH's terminal-font setting.
 - Open Neovim on `.` so LazyVim's file explorer starts with the Session workspace.

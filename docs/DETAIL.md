@@ -16,8 +16,8 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
 - The pinned LazyVim starter, core and default extra plugins. The language
   extras live in the normal `lazyvim.json`, so the good defaults load without a
   custom `lua/plugins/` tree.
-- JetBrainsMono Nerd Font 3.5.1, served as a client asset and selected through
-  DSH's terminal-font setting.
+- JetBrainsMono Nerd Font 3.5.1 Regular, served by a fixed Host route and
+  selected through DSH's terminal-font setting.
 - Default language extras: TypeScript/JavaScript, JSON, YAML, Markdown, Python,
   Docker, TOML, debugger core, Prettier and ESLint.
 - Agent tools `vim_read`, `vim_show` and `vim_edit` over the Session's Neovim

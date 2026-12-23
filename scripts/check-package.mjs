@@ -33,8 +33,7 @@ try {
     'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
     'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/de.json',
     'docs/DETAIL.md', 'docs/DETAIL.de.md', 'lib/index.js', 'lib/client.js',
-    'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf', 'assets/fonts/JetBrainsMonoNerdFont-Bold.ttf',
-    'assets/fonts/JetBrainsMonoNerdFont-Italic.ttf', 'assets/fonts/JetBrainsMonoNerdFont-BoldItalic.ttf',
+    'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf',
     'LICENSES/jetbrains-mono-OFL.txt', 'LICENSES/nerd-fonts-OFL.txt',
     'bin/nvim/manifest.json', 'bin/nvim/0.13.0/linux-x64/bin/nvim', 'bin/nvim/0.13.0/linux-arm64/bin/nvim',
     'starter/lazy-core.tar.gz', 'starter/nvim/init.lua', 'starter/nvim/lazyvim.json',
@@ -63,7 +62,8 @@ try {
   assert.match(client, /window\.__ModuleLoader__\.load\(\{/u)
   assert.match(client, /id: "dsh-lazyvim"/u)
   assert.match(client, /JetBrainsMono Nerd Font/u)
-  assert.match(client, /\/plugins\/dsh-lazyvim\/assets\/fonts\//u)
+  assert.match(client, /\/dsh-lazyvim\/fonts\/JetBrainsMonoNerdFont-Regular\.ttf/u)
+  assert.doesNotMatch(client, /\/plugins\/dsh-lazyvim\/assets\/fonts\//u)
   assert.doesNotMatch(client, /require\("@deepseek-ai\//u, 'the Client must not require a DSH package')
 
   const host = readFileSync(join(root, 'lib', 'index.js'), 'utf8')

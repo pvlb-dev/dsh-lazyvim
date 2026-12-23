@@ -90,10 +90,12 @@ cannot use this Session's editor. If Neovim is not running, they report that.
   normal lazy.nvim plugins and can be managed there.
 - A missing C compiler or Treesitter parser does not block the editor. LazyVim's
   own `:checkhealth` is the place to see language tooling status.
-- The plugin serves JetBrainsMono Nerd Font through DSH's client asset route and
-  selects it through the normal terminal-font setting. The setting applies to
-  all terminal tabs, not a single panel; an explicit profile setting wins over
-  the bundle default. No terminal DOM patching is involved.
+- The plugin serves one regular JetBrainsMono Nerd Font face through a fixed
+  Host route and selects it through the normal terminal-font setting. DSH's
+  client-package asset route serves image extensions only, so it cannot carry a
+  font. The setting applies to all terminal tabs, not a single panel; an
+  explicit profile setting wins over the bundle default. No terminal DOM
+  patching is involved.
 
 ## Development
 

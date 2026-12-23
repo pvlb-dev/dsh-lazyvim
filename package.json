@@ -9,7 +9,6 @@
     "./client": "./lib/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
-    "./assets/*": "./assets/*",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [

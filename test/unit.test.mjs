@@ -3,11 +3,13 @@ import { chmodSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, w
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
+import { Writable } from 'node:stream'
 import test from 'node:test'
 import { parseNvimVersion, buildLaunchCommand, versionAtLeast } from '../src/host/launch.js'
 import { resolveBundledNvim } from '../src/host/bundle.js'
 import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { resolveWorkspacePath } from '../src/host/tools.js'
+import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
 
@@ -27,6 +29,32 @@ test('versionAtLeast compares all three components', () => {
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.2'), '0.11.2'), true)
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.1'), '0.11.2'), false)
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.13.0'), '0.11.2'), true)
+})
+
+test('the font route serves the bundled regular face', async () => {
+  const routes = createRoutes({ packageRoot: PACKAGE_ROOT })
+  const chunks = []
+  const res = new Writable({
+    write(chunk, _encoding, callback) {
+      chunks.push(chunk)
+      callback()
+    },
+  })
+  res.writeHead = (status, headers) => {
+    res.statusCode = status
+    res.headers = headers
+    return res
+  }
+  const finished = new Promise((resolve, reject) => {
+    res.once('finish', resolve)
+    res.once('error', reject)
+  })
+  routes.fontHandler({ method: 'GET' }, res)
+  await finished
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.headers['content-type'], 'font/ttf')
+  assert.equal(FONT_PATH, '/dsh-lazyvim/fonts/JetBrainsMonoNerdFont-Regular.ttf')
+  assert.deepEqual(Buffer.concat(chunks), readFileSync(join(PACKAGE_ROOT, FONT_FILE)))
 })
 
 test('bundled Neovim manifest verifies the extracted x64 build', () => {

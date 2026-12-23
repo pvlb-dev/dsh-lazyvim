@@ -1,5 +1,6 @@
 /** Authenticated status and launch routes for the Web client. */
-import { existsSync, lstatSync, unlinkSync } from 'node:fs'
+import { createReadStream, existsSync, lstatSync, statSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import { installHint, readiness, resolveNvim } from './bundle.js'
 import { getRequestRejection } from './fence.js'
 import { buildLaunchCommand } from './launch.js'
@@ -9,6 +10,8 @@ import { seedProfile } from './seed.js'
 
 export const INFO_PATH = '/dsh-lazyvim/info'
 export const LAUNCH_PATH = '/dsh-lazyvim/launch'
+export const FONT_PATH = '/dsh-lazyvim/fonts/JetBrainsMonoNerdFont-Regular.ttf'
+export const FONT_FILE = 'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf'
 
 function sendJson(res, status, body) {
   res.statusCode = status
@@ -163,7 +166,39 @@ export function createRoutes(options) {
     }
   }
 
-  return { paths, info, launch, handler }
+  /**
+   * Serve the only bundled font. DSH's client-package asset route answers
+   * image extensions only, so the web font gets a fixed public route. The
+   * path is a constant: no user input names a file.
+   */
+  function fontHandler(req, res) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.setHeader('allow', 'GET, HEAD')
+      sendJson(res, 405, { error: 'method-not-allowed' })
+      return
+    }
+    const file = join(packageRoot, FONT_FILE)
+    let stat
+    try {
+      stat = statSync(file)
+    } catch {
+      sendJson(res, 404, { error: 'font-unavailable' })
+      return
+    }
+    res.writeHead(200, {
+      'content-type': 'font/ttf',
+      'content-length': stat.size,
+      'cache-control': 'public, max-age=31536000, immutable',
+      'x-content-type-options': 'nosniff',
+    })
+    if (req.method === 'HEAD') {
+      res.end()
+      return
+    }
+    createReadStream(file).on('error', () => res.destroy()).pipe(res)
+  }
+
+  return { paths, info, launch, handler, fontHandler }
 }
 
 /**
@@ -187,5 +222,10 @@ export function registerRoutes(scope, options) {
     auth: 'required',
     handler,
   }), 'dsh-lazyvim: launch route')
+  scope.effect(() => scope.webServer.register({
+    kind: 'exact',
+    path: FONT_PATH,
+    handler: routes.fontHandler,
+  }), 'dsh-lazyvim: font route')
   return routes
 }
