@@ -1,0 +1,129 @@
+name: Publish package
+
+# Real publishes only happen for tags (v*); a manual run is a dry run that also
+# verifies the auth path without uploading anything.
+#
+# Auth: the pvlb.dev forge accepts an "authorized integration" OIDC token for
+# package writes (`enable-openid-connect` + the AUDIENCE repo variable holding
+# the integration audience `u:<id>:<uuid>`). NPM_TOKEN remains a fallback for a
+# dedicated write:package user token. The automatic Actions token is accepted
+# by the Forgejo API but rejected by npm registry auth (observed 401 on v0.1.1).
+enable-openid-connect: true
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: docker
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        run: |
+          url="${GITHUB_SERVER_URL%/}/${GITHUB_REPOSITORY}.git"
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "$url" .
+
+      - name: Show toolchain
+        run: node --version && npm --version && git --version
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      - name: Syntax checks and unit tests
+        run: npm run check
+
+      - name: Verify release tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $tag does not match package version $version. Bump package.json or retag."
+            exit 1
+          fi
+
+      - name: Get the authorized-integration token
+        id: authint
+        run: |
+          set -eu
+          if [ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "::error::OIDC is not available; this workflow needs enable-openid-connect: true."
+            exit 1
+          fi
+          audience="${{ vars.AUDIENCE }}"
+          if [ -z "$audience" ]; then
+            echo "::error::Set the repository variable AUDIENCE to the authorized integration audience (u:<id>:<uuid>)."
+            exit 1
+          fi
+          token=$(curl --fail -sS \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$audience" \
+            | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).value")
+          echo "::add-mask::$token"
+          out="${GITHUB_OUTPUT:-${FORGEJO_OUTPUT:-}}"
+          if [ -z "$out" ]; then
+            echo "::error::No step-output file is available."
+            exit 1
+          fi
+          echo "token=$token" >> "$out"
+          echo "Authorized-integration token acquired (${#token} chars)."
+
+      - name: Verify the authorized integration (manual trigger)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TOKEN: ${{ steps.authint.outputs.token }}
+        run: |
+          api=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: bearer $TOKEN" \
+            "${{ github.server_url }}/api/v1/user" || true)
+          basic=$(printf '%s:%s' "${{ github.actor }}" "$TOKEN" | base64 -w0)
+          registry=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Basic $basic" \
+            "https://git.pvlb.dev/api/packages/dsh-plugins/npm/" || true)
+          # Informational only: a package-scoped integration may legitimately get
+          # 403 on /user and 404 on the registry root; the tag run is the real test.
+          echo "API /user: HTTP $api"
+          echo "npm registry root: HTTP $registry"
+          echo "Authorized-integration token is present and accepted by the OIDC endpoint.
+
+
+      - name: Dry run (manual trigger)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm pack --dry-run
+
+      - name: Publish to the pvlb.dev Forgejo npm registry
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          AUTHINT_TOKEN: ${{ steps.authint.outputs.token }}
+        run: |
+          registry="https://git.pvlb.dev/api/packages/dsh-plugins/npm/"
+          version="$(node -p "require('./package.json').version")"
+          npm config set registry "$registry"
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "Authenticating with the NPM_TOKEN secret."
+            npm config set "//git.pvlb.dev/api/packages/dsh-plugins/npm/:_authToken" "$NPM_TOKEN"
+          else
+            echo "Authenticating with the authorized-integration token (basic auth)."
+            npm config set "//git.pvlb.dev/api/packages/dsh-plugins/npm/:_auth" \
+              "$(printf '%s:%s' "${{ github.actor }}" "$AUTHINT_TOKEN" | base64 -w0)"
+          fi
+          if npm view "dsh-lazyvim@$version" version >/dev/null 2>&1; then
+            echo "dsh-lazyvim@$version is already in the Forgejo registry; skipping."
+            exit 0
+          fi
+          if ! npm publish --registry "$registry"; then
+            # Forgejo accepts the integration token as bearer for some package
+            # types and as basic auth for others; retry with the other scheme.
+            if [ -z "$NPM_TOKEN" ]; then
+              echo "Basic auth failed; retrying with the integration token as a bearer token."
+              npm config delete "//git.pvlb.dev/api/packages/dsh-plugins/npm/:_auth" || true
+              npm config set "//git.pvlb.dev/api/packages/dsh-plugins/npm/:_authToken" "$AUTHINT_TOKEN"
+              npm publish --registry "$registry"
+            else
+              exit 1
+            fi
+          fi

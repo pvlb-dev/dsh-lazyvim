@@ -1,5 +1,8 @@
 name: CI
 
+# No `uses:` actions on purpose: the job container resolves data.forgejo.org to
+# IPv6 only and has no IPv6 route. Checkout is a plain git clone from the forge.
+#
 # No pull_request trigger on purpose: the shared Forgejo runner gives job
 # containers the host's Docker socket, so only maintainer-controlled events
 # (push to master, manual dispatch) may execute a workflow here.
@@ -14,17 +17,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24.22.3"
+        run: |
+          url="${GITHUB_SERVER_URL%/}/${GITHUB_REPOSITORY}.git"
+          git clone --depth 1 --branch "${GITHUB_REF_NAME}" "$url" .
 
       - name: Tool versions
         run: |
           node --version
           npm --version
+          git --version
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund --ignore-scripts
@@ -34,3 +35,6 @@ jobs:
 
       - name: Check committed build outputs
         run: git diff --exit-code -- lib
+
+      - name: Verify publish contents
+        run: npm pack --dry-run

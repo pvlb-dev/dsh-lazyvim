@@ -5,6 +5,10 @@ editor runs in the **existing core terminal** in the Session workspace; the
 agent is linked to the same live buffers through `vim_read`, `vim_show` and
 `vim_edit`.
 
+**Status:** `0.1.0` — first public release. The package is on the pvlb.dev
+Forgejo registry and staged on npmjs (a maintainer approves the stage with 2FA;
+see [Releases](#releases)).
+
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
 provider and its pinned binary. The core terminal owns the renderer, window
@@ -31,17 +35,32 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 
 ## Install
 
-Build the two local packages and install both as profile bundles, then select
+The LazyVim profile is the pair **dsh-lazygit + dsh-lazyvim**; install and select
 both. Selecting only dsh-lazyvim gives you the `lazyvim` tab type but no
 Start-guide seat, because that seat belongs to dsh-lazygit's guide entry.
+
+From the pvlb.dev Forgejo npm registry:
+
+```bash
+dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazygit
+dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazyvim
+```
+
+After the npmjs stage is approved, the public npm registry is:
+
+```bash
+dsh plugin --profile web add dsh-lazygit
+dsh plugin --profile web add dsh-lazyvim
+```
+
+Reload the DSH Web page after installing. For local development, build the two
+checkouts and use **Plugins → Add plugin** or `plugin_manager` with each
+absolute directory:
 
 ```bash
 cd ~/Projects/dsh-lazygit && npm ci && npm run build
 cd ~/Projects/dsh-lazyvim && npm ci && npm run build
 ```
-
-Use **Plugins → Add plugin** or `plugin_manager` with each absolute directory.
-Reload the DSH Web page after the first install.
 
 The package pins Neovim 0.13.0 for Linux x64/arm64 and carries a preinstalled
 LazyVim core and extras plugin set. On first LazyVim use the Host seeds the
@@ -102,6 +121,29 @@ cannot use this Session's editor. If Neovim is not running, they report that.
   font. The setting applies to all terminal tabs, not a single panel; an
   explicit profile setting wins over the bundle default. No terminal DOM
   patching is involved.
+
+## Releases
+
+The repository ships the four-workflow release layout in
+[`.forgejo/workflows/`](.forgejo/workflows):
+
+| workflow | trigger | what it does |
+|---|---|---|
+| [`ci.yml`](.forgejo/workflows/ci.yml) | push to `master`, manual | build, tests, committed-build check and `npm pack --dry-run` |
+| [`publish.yml`](.forgejo/workflows/publish.yml) | tag `v*`, manual = auth check + dry run | publishes to the pvlb.dev Forgejo registry with the authorized-integration OIDC token (`AUDIENCE` variable) |
+| [`publish-npmjs.yml`](.forgejo/workflows/publish-npmjs.yml) | tag `v*`, manual = checks only | stages the version on npmjs (`NPMJS_TOKEN`, stage-only); a maintainer approves with 2FA |
+| [`release.yml`](.forgejo/workflows/release.yml) | tag `v*`, manual = notes preview | creates the Forgejo release from `CHANGELOG.md` and attaches the tarball |
+
+```bash
+# the tag must equal v<package.json version>
+git tag -s v0.1.0 -m "dsh-lazyvim v0.1.0"
+git push origin v0.1.0
+```
+
+Every workflow is idempotent: an existing registry version, npmjs version or
+release page is skipped, never overwritten. No workflow runs on
+`pull_request` — the runner exposes the host Docker socket and the repository is
+public.
 
 ## Development
 

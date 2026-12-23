@@ -1,4 +1,4 @@
-# AGENTS.md — dsh-lazyvim on srvbtw
+# AGENTS.md — dsh-lazyvim working map
 
 | field | value |
 |---|---|
@@ -7,11 +7,7 @@
 | org / repo | `dsh-plugins/dsh-lazyvim` |
 | origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
-| package | `npm:dsh-lazyvim` (planned; no release yet) |
-
-You are **Deeps**; the operator is **Master**. The machine manual is the `ops`
-wiki. **This file wins over it** on anything project-specific — and the wiki is
-still the place to look for machine facts this file does not carry.
+| package | `npm:dsh-lazyvim` (Forgejo registry + staged npmjs) |
 
 **This file is a map, not the manual.** It carries the contract, the house
 rules, the trigger table and the traps that bite first.
@@ -45,8 +41,8 @@ reached, say so instead of guessing.
 
 | file | holds |
 |---|---|
-| `AGENTS.d/GIT.md` | commit identity, signing, tokens, the box's SSH workaround |
-| `AGENTS.d/forge.md` | CI, package identity, bundled assets, deferred release path |
+| `AGENTS.d/GIT.md` | commit identity, signing and credentials |
+| `AGENTS.d/forge.md` | CI, package identity, bundled assets, public release path |
 | `AGENTS.d/architecture.md` | bundle composition, terminal handoff, Neovim/RPC bridge |
 | `AGENTS.d/deployment.md` | local profile installation and the operator smoke checklist |
 | `AGENTS.d/gotchas.md` | terminal ownership, client composition, fonts, RPC traps |
@@ -57,8 +53,8 @@ authority, not a reason to stop.
 
 ## The contract
 
-- **Commits are signed as `dsh <dsh@pvlb.dev>` and pushed.** A change that never
-  left the box does not exist. Convention: `type(scope): sentence`, e.g.
+- **Commits are signed as `dsh <dsh@pvlb.dev>` and pushed.** A change that is not
+  pushed does not exist. Convention: `type(scope): sentence`, e.g.
   `fix(ci): pin the runner label`.
 - **Default branch is `master`.** Branch as `feat/<slug>`, `fix/<slug>`.
 - **Work state lives in Forgejo issues**, not in a file. Label at creation:
@@ -78,16 +74,8 @@ authority, not a reason to stop.
   different mechanism (below).
 - **Small, reversible steps**, verified with a real command rather than an
   assumption.
-- **Machine and tooling issues go elsewhere.** File them with
-  `gitea_issue_create` in the repo that owns the machine, never in a commit
-  message:
-
-  | the problem is on… | file it in |
-  |---|---|
-  | srvbtw (this box) | `srvbtw` |
-  | the pvlb.dev box (services that edge) | `srv` |
-  | the laptop / t14 | `t14` |
-  | a DSH plugin or a missing tool | `dsh-plugins` |
+- **Machine and tooling issues go elsewhere.** File them in the repository that
+  owns the machine or tool, never in a commit message.
 
 ## House rules — the same in every project, do not re-derive them
 
@@ -115,14 +103,12 @@ authority, not a reason to stop.
   operator-only action; creating repo secrets is (see `AGENTS.d/forge.md`).
 
 `.forgejo/workflows/ci.yml` is the real check job: one Node 24 job that builds,
-runs the unit and bundled-Neovim tests, and verifies the packed artifact. It is
-not a skeleton. When the first release is due, copy all four from
-**`dsh-plugins/dsh-gitea@master`**:
-`ci.yml`, `publish.yml`, `publish-npmjs.yml`, `release.yml`, plus
-`scripts/release-notes.mjs` (the release job needs it, and it reads
-`CHANGELOG.md`). Then **replace the hardcoded namespace and package name** — the
-reference copies publish to `dsh-plugins` under their own name, and a package in
-the wrong namespace cannot be retracted.
+runs the unit and bundled-Neovim tests, and verifies the packed artifact. The
+release workflow set is `ci.yml`, `publish.yml`, `publish-npmjs.yml`,
+`release.yml` plus `scripts/release-notes.mjs`; it follows the public
+`dsh-plugins` layout. The Forgejo registry publishes through the
+authorized-integration OIDC audience; npm stages with `NPMJS_TOKEN` and needs a
+maintainer's 2FA approval.
 
 ## Trigger table
 
@@ -133,25 +119,24 @@ Add a row the first time a task makes you read a file twice.
 | CI, secrets, the registry, this repo's workflow set | `AGENTS.d/forge.md` |
 | how it is built, the data model, the moving parts | `AGENTS.d/architecture.md` |
 | how it runs, where, and how it gets updated | `AGENTS.d/deployment.md` |
-| a machine problem, not a code problem | the table in *The contract* |
+| a machine problem, not a code problem | the repository that owns the machine or tool |
 | something that broke once already | `AGENTS.d/gotchas.md` |
 | git identity, signing, credentials | `AGENTS.d/GIT.md` |
 | what is open and who owns it | the Forgejo issues |
 
-## The traps that bite first on srvbtw
+## Project traps
 
-- **7.6 GiB RAM, 4 cores, and DSH itself holds ~3.6 GiB of it.** Forgejo,
-  PostgreSQL, Vaultwarden and Syncthing live on `srv`, not here, so this box is
-  roomier than it sounds — but a job that wants 4 GiB will collide with the agent
-  that is running it. Budget a job at ~1 GiB unless you have checked `free -h`.
-- **Arch, minimal.** Tools that exist on a normal distribution may simply not be
-  installed. Check before relying on one.
-- **Kein sudo in der Agentensession.** Root-Arbeit läuft über ein Issue in `ops`,
-  nicht über ein Passwort.
-- **Rootless Docker maps UIDs.** Files written by a container can appear as
-  `100000+` and become unwritable. Prefer a user-level service where possible.
-- **The box is the workspace.** Sessions, the credential store and the scheduler
-  live on the same disk as this repo.
+- **The core terminal owns the terminal.** Do not add a custom terminal view,
+  xterm dependency, window holds or reconnect loop.
+- **Guide-card composition:** the suite is the paired profile; dsh-lazyvim
+  replaces dsh-lazygit's guide-entry slot with one capsule. Do not add a fifth
+  guide entry.
+- **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
+  serves images only; the regular Nerd Font is on the Host route.
+- **Seeding never overwrites.** New starter defaults apply only to fresh
+  profiles; merge them into an existing profile by hand.
+- **`vim_show` is read-only.** It must preserve the active buffer, cursor,
+  visual selection and unsaved state; keep the real-Neovim tests.
 
 ## Repo layout
 
@@ -159,7 +144,7 @@ Add a row the first time a task makes you read a file twice.
 AGENTS.md               this map
 README.md               what this is and how to install it
 .gitignore              AGENTS.d/ and build/staging noise
-.forgejo/workflows/     CI; one real Node 24 check job
+.forgejo/workflows/     CI, Forgejo/npm publish and release workflows
 AGENTS.d/               private knowledge clone (ignored, never committed)
   GIT.md                auth and signing
   architecture.md       bundle, terminal handoff, Neovim and agent RPC
@@ -170,7 +155,7 @@ src/                    Host and Client sources
 starter/nvim/           isolated LazyVim starter (extras in lazyvim.json)
 starter/lazy-core.tar.gz  pinned LazyVim core + extras plugin set
 bin/nvim/               pinned Neovim trees and manifest
-scripts/                build and package checks
+scripts/                build, package checks and release notes
 test/                   unit, seed and real-Neovim tests
 lib/                    generated Host and Client bundles (committed)
 ```
