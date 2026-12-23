@@ -48,6 +48,8 @@ export function apply(ctx) {
 
   ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
     name: 'conversation.composer.dock',
+    id: 'dsh-lazyvim-selection',
+    order: 4,
     locale: LOCALE_NS,
   }, EditorSelectionControl)), 'dsh-lazyvim: editor selection link')
 
