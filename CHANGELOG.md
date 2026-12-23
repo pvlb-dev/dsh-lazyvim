@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2026-12-23
 
 - Add the composer **Attach editor selection** control: it reads the live
   Session socket's visual selection through the Host and inserts a quote with

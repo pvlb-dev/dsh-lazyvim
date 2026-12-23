@@ -5,9 +5,9 @@ editor runs in the **existing core terminal** in the Session workspace; the
 agent is linked to the same live buffers through `vim_read`, `vim_show` and
 `vim_edit`.
 
-**Status:** `0.1.0` is the first public release; the source is preparing
-`0.2.0` with the composer editor-selection link. See [Releases](#releases) for
-the registry/npm state and maintainer approval.
+**Status:** `0.2.0` adds the composer editor-selection link; `0.1.0` is the
+first public release. See [Releases](#releases) for the registry/npm state and
+maintainer approval.
 
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
