@@ -38,7 +38,9 @@ export function buildLaunchCommand({ nvimPath, socketPath, env, installHint }) {
     'export XDG_STATE_HOME=$6',
     'export XDG_CACHE_HOME=$7',
     'export NVIM_APPNAME=dsh-lazyvim',
-    'exec "$NVIM" --listen "$SOCKET"',
+    // The core terminal starts in the Session workspace. Passing `.` opens
+    // that directory, so LazyVim's file explorer is visible from the start.
+    'exec "$NVIM" --listen "$SOCKET" .',
   ].join('\n')
   const args = [
     nvim,

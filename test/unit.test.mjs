@@ -77,7 +77,7 @@ test('launch command quotes paths and passes the socket once', () => {
     })
     const result = spawnSync('/bin/sh', ['-c', command], { encoding: 'utf8', timeout: 10_000 })
     assert.equal(result.status, 0, result.stderr)
-    assert.match(result.stdout, /--listen\n.*a socket\.sock/isu)
+    assert.match(result.stdout, /--listen\n.*a socket\.sock\n\./isu)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

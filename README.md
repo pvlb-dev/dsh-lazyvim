@@ -21,8 +21,10 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 - **dsh-lazygit** installed and selected alongside this bundle. The LazyVim
   profile is the pair; dsh-lazyvim does not silently activate another bundle's
   row. dsh-lazygit remains usable alone.
-- A browser-side Nerd Font for LazyVim's icons. The font is not installed by
-  the plugin.
+- No separate browser Nerd Font installation. The bundle serves
+  JetBrainsMono Nerd Font and sets DSH's terminal font to it by default. DSH's
+  terminal font is a global setting; a profile that explicitly chose another
+  font keeps its choice.
 - For the full language experience: Git and, depending on LazyVim's own
   checks, a C compiler for Treesitter. LazyVim and its `:checkhealth` show what
   is optional or missing; the editor is usable without them.
@@ -57,7 +59,8 @@ install Neovim.
 
 Open a Session and the right sidebar's Start guide. Choose **LazyVim** in the
 capsule. A core terminal tab named LazyVim opens in the Session workspace with
-`nvim --listen` and the isolated LazyVim profile. The terminal survives tab and
+`nvim --listen <socket> .` and the isolated LazyVim profile; the `.` opens the
+workspace, so LazyVim's file explorer is visible immediately. The terminal survives tab and
 Session switches and page reloads while Neovim lives; closing it ends the
 process and unlinks the Session socket lazily.
 
@@ -87,8 +90,10 @@ cannot use this Session's editor. If Neovim is not running, they report that.
   normal lazy.nvim plugins and can be managed there.
 - A missing C compiler or Treesitter parser does not block the editor. LazyVim's
   own `:checkhealth` is the place to see language tooling status.
-- The browser needs a Nerd Font. DSH's core terminal has no supported per-panel
-  font family, so this plugin does not patch its DOM or install a browser font.
+- The plugin serves JetBrainsMono Nerd Font through DSH's client asset route and
+  selects it through the normal terminal-font setting. The setting applies to
+  all terminal tabs, not a single panel; an explicit profile setting wins over
+  the bundle default. No terminal DOM patching is involved.
 
 ## Development
 
@@ -107,5 +112,6 @@ preinstalled plugin set. `bin/nvim/` contains the pinned upstream builds and
 
 ## License
 
-Apache-2.0 for this plugin. Neovim and LazyVim/its plugin set retain their own
-licences; see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+Apache-2.0 for this plugin. Neovim, LazyVim/its plugin set and JetBrainsMono
+Nerd Font retain their own licences; see
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

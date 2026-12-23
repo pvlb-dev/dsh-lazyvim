@@ -17,6 +17,15 @@ The default configuration under `starter/nvim/` is derived from the LazyVim
 starter. LazyVim is Apache-2.0; its licence is in
 [`LICENSES/lazyvim-Apache-2.0.txt`](LICENSES/lazyvim-Apache-2.0.txt).
 
+## JetBrainsMono Nerd Font 3.5.1
+
+The four TTF files in `assets/fonts/` are the `JetBrainsMono Nerd Font` family
+from [Nerd Fonts v3.5.1](https://github.com/ryanoasis/nerd-fonts), patched from
+JetBrains Mono. Both the base font and the patched family are under the SIL Open
+Font License 1.1. See
+[`LICENSES/jetbrains-mono-OFL.txt`](LICENSES/jetbrains-mono-OFL.txt) and
+[`LICENSES/nerd-fonts-OFL.txt`](LICENSES/nerd-fonts-OFL.txt).
+
 ## Preinstalled LazyVim plugin set
 
 `starter/lazy-core.tar.gz` contains the pinned LazyVim core and the default

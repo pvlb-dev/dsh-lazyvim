@@ -8,3 +8,9 @@
     - id: dsh-lazyvim
       name: dsh-lazyvim
       config: {}
+# DSH's terminal font is a global preference. This bundle supplies the font as
+# a client asset and selects it by default; an explicit user profile setting
+# still wins over this bundle layer.
+- id: ui-theme
+  config:
+    terminalFontFamily: '"JetBrainsMono Nerd Font"'

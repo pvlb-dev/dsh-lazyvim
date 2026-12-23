@@ -81,6 +81,7 @@ export async function readEditor({ socket, workspace, signal }) {
   const value = await nvimLua(socket, READ_LUA, [], { signal })
   if (typeof value?.path !== 'string' || value.path.length === 0) throw new Error('the active buffer has no file path')
   const { root, path } = resolveWorkspacePath(workspace, value.path)
+  if (statSync(path).isDirectory()) throw new Error('the active buffer is a directory (file explorer); open a file first')
   return {
     path,
     relative_path: withRelative(root, path),

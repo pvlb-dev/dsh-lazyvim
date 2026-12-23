@@ -1,3 +1,37 @@
+/* Patched terminal font. The Core terminal selects this family through the
+   ordinary DSH terminal-font setting; the assets are served by the plugin. */
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/plugins/dsh-lazyvim/assets/fonts/JetBrainsMonoNerdFont-Regular.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/plugins/dsh-lazyvim/assets/fonts/JetBrainsMonoNerdFont-Bold.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/plugins/dsh-lazyvim/assets/fonts/JetBrainsMonoNerdFont-Italic.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "JetBrainsMono Nerd Font";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/plugins/dsh-lazyvim/assets/fonts/JetBrainsMonoNerdFont-BoldItalic.ttf") format("truetype");
+}
+
 /* The only LazyVim Start-guide entry. The terminal itself is the core terminal. */
 .dsh-lazyvim-line {
   display: flex;
