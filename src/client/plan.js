@@ -22,9 +22,9 @@ export function sanitizePlan(value) {
 
 /**
  * @param {string} sessionId
- * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ * @param {{ fetchImpl?: typeof fetch, timeoutMs?: number, terminalId?: string }} [options]
  */
-export async function loadLaunchPlan(sessionId, { fetchImpl = globalThis.fetch, timeoutMs = 30_000 } = {}) {
+export async function loadLaunchPlan(sessionId, { fetchImpl = globalThis.fetch, timeoutMs = 30_000, terminalId } = {}) {
   if (typeof fetchImpl !== 'function') return { plan: FAILED_PLAN, status: 0 }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -34,7 +34,7 @@ export async function loadLaunchPlan(sessionId, { fetchImpl = globalThis.fetch, 
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { accept: 'application/json', 'content-type': 'application/json' },
-      body: JSON.stringify({ sessionId }),
+      body: JSON.stringify(terminalId === undefined ? { sessionId } : { sessionId, terminalId }),
       signal: controller.signal,
     })
     if (!response.ok) return { plan: FAILED_PLAN, status: response.status }

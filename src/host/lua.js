@@ -197,6 +197,112 @@ return vim.json.encode({
 })
 `
 
+export const REVEAL_LUA = String.raw`
+local path, line, end_line, col = ...
+
+local function same_path(a, b)
+  if a == nil or a == "" or b == nil or b == "" then return false end
+  local ra = vim.fn.resolve(vim.fn.fnamemodify(a, ":p"))
+  local rb = vim.fn.resolve(vim.fn.fnamemodify(b, ":p"))
+  return ra == rb
+end
+
+local target = nil
+for _, b in ipairs(vim.api.nvim_list_bufs()) do
+  if same_path(vim.api.nvim_buf_get_name(b), path) then target = b; break end
+end
+if target == nil then
+  if vim.fn.filereadable(path) == 0 then error("file is not readable") end
+  target = vim.fn.bufadd(path)
+end
+if not vim.api.nvim_buf_is_loaded(target) then
+  local ok_load, load_err = pcall(vim.fn.bufload, target)
+  if not ok_load then error(tostring(load_err or "file could not be loaded")) end
+end
+if not vim.api.nvim_buf_is_valid(target) then error("target buffer is unavailable") end
+
+local total = vim.api.nvim_buf_line_count(target)
+if line < 1 or line > total then
+  error(string.format("line %d is outside the buffer's %d lines", line, total))
+end
+if end_line < line or end_line > total then
+  error(string.format("range %d-%d is outside the buffer's %d lines", line, end_line, total))
+end
+
+local current_tab = vim.api.nvim_get_current_tabpage()
+local win = nil
+local fallback = nil
+for _, w in ipairs(vim.api.nvim_list_wins()) do
+  if vim.api.nvim_win_get_buf(w) == target then
+    if vim.api.nvim_win_get_tabpage(w) == current_tab then win = w; break end
+    fallback = fallback or w
+  end
+end
+if win == nil then win = fallback end
+
+local opened = false
+if win == nil then
+  local ok_tab = pcall(vim.cmd, "tabnew")
+  if not ok_tab then
+    local ok_split = pcall(vim.cmd, "vsplit")
+    if not ok_split then error("could not open a window for the target buffer") end
+  end
+  win = vim.api.nvim_get_current_win()
+  local blank = vim.api.nvim_win_get_buf(win)
+  vim.api.nvim_win_set_buf(win, target)
+  if blank ~= target and vim.api.nvim_buf_is_valid(blank)
+    and vim.api.nvim_buf_get_name(blank) == "" and not vim.bo[blank].modified then
+    pcall(vim.api.nvim_buf_delete, blank, { force = true })
+  end
+  opened = true
+else
+  vim.api.nvim_set_current_win(win)
+end
+
+local text = vim.api.nvim_buf_get_lines(target, line - 1, line, false)[1] or ""
+local cursor_col = math.max(1, math.min(col or 1, #text + 1))
+vim.api.nvim_win_set_cursor(win, { line, cursor_col - 1 })
+
+local ns = vim.api.nvim_create_namespace("dsh-lazyvim-reveal")
+local previous = _G.__dsh_lazyvim_reveal
+if previous ~= nil and previous.buf ~= nil and vim.api.nvim_buf_is_valid(previous.buf) then
+  pcall(vim.api.nvim_buf_clear_namespace, previous.buf, ns, 0, -1)
+end
+
+vim.api.nvim_set_hl(0, "DshLazyVimReveal", { link = "Visual", default = true })
+local end_row = end_line
+local end_col = 0
+if end_line >= total then
+  local last = vim.api.nvim_buf_get_lines(target, end_line - 1, end_line, false)[1] or ""
+  end_row = end_line - 1
+  end_col = #last
+end
+local mark_id = vim.api.nvim_buf_set_extmark(target, ns, line - 1, 0, {
+  end_row = end_row,
+  end_col = end_col,
+  hl_group = "DshLazyVimReveal",
+  hl_eol = true,
+  priority = 200,
+  sign_text = "▶",
+  sign_hl_group = "DshLazyVimReveal",
+})
+_G.__dsh_lazyvim_reveal = { buf = target, id = mark_id }
+
+return vim.json.encode({
+  path = vim.fn.resolve(vim.fn.fnamemodify(path, ":p")),
+  line = line,
+  end_line = end_line,
+  col = cursor_col,
+  opened = opened,
+  focused = true,
+  marked = true,
+  window = win,
+  tab = vim.api.nvim_get_current_tabpage(),
+  cursor = { line = line, col = cursor_col },
+  total_lines = total,
+})
+`
+
 export const EDIT_LUA = String.raw`
 local path, start_line, end_line, replacement = ...
 

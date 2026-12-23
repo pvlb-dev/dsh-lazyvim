@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- Add `vim_reveal`: open/focus the real file in LazyVim at a line or range, move
+  the cursor and mark the range without editing text. It intentionally leaves
+  visual/insert mode; `vim_show` remains the non-intrusive floating preview.
+- When no editor is live, `vim_reveal` starts LazyVim in a new core terminal tab
+  through the same launch path as the guide, using a user terminal and a client
+  terminal watcher. The guide and agent start share a reservation and cannot
+  start two editors.
+
 ## 0.2.0 — 2026-12-23
 
 - Add the composer **Attach editor selection** control: it reads the live

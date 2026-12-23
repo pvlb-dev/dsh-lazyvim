@@ -23,8 +23,10 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
 - Starter options: wrap with the `+++` continuation marker, mouse, and
   spaces-for-tabs with two-space indentation (Python's four-space recommended
   style is disabled).
-- Agent tools `vim_read`, `vim_show` and `vim_edit` over the Session's Neovim
-  RPC socket.
+- Agent tools `vim_read`, `vim_show`, `vim_reveal` and `vim_edit` over the
+  Session's Neovim RPC socket. `vim_reveal` opens/focuses a real buffer and marks
+  a range; it can start LazyVim in a core terminal when none is live. `vim_show`
+  stays the non-intrusive floating preview.
 - A composer control that attaches the current live visual selection as a
   quote through the public input action face; it is not an agent tool.
 

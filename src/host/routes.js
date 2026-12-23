@@ -1,12 +1,12 @@
 /** Authenticated status and launch routes for the Web client. */
-import { createReadStream, existsSync, lstatSync, statSync, unlinkSync } from 'node:fs'
+import { createReadStream, existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { installHint, readiness, resolveNvim } from './bundle.js'
 import { getRequestRejection } from './fence.js'
-import { buildLaunchCommand } from './launch.js'
-import { editorPaths, ensurePrivateDir, sessionSocketPath } from './paths.js'
+import { editorPaths, sessionSocketPath } from './paths.js'
 import { isSocketLive } from './rpc.js'
 import { seedProfile } from './seed.js'
+import { createStarter } from './starter.js'
 import { NO_EDITOR, readEditor } from './tools.js'
 
 export const INFO_PATH = '/dsh-lazyvim/info'
@@ -50,7 +50,8 @@ function validSessionId(value) {
  *   seed?: typeof seedProfile,
  *   live?: typeof isSocketLive,
  *   readEditor?: typeof readEditor,
- *   workspaceFor?: (sessionId: string) => string | undefined | Promise<string | undefined>
+ *   workspaceFor?: (sessionId: string) => string | undefined | Promise<string | undefined>,
+ *   starter?: ReturnType<typeof createStarter>
  * }} options
  */
 export function createRoutes(options) {
@@ -62,7 +63,7 @@ export function createRoutes(options) {
   const live = options.live ?? isSocketLive
   const read = options.readEditor ?? readEditor
   const workspaceFor = options.workspaceFor
-  const starts = new Map()
+  const starter = options.starter ?? createStarter({ packageRoot, env, paths, resolve, seed, live })
 
   async function info() {
     const report = readiness({ packageRoot, env, nvim: resolve() })
@@ -79,56 +80,8 @@ export function createRoutes(options) {
     }
   }
 
-  async function launch(sessionId) {
-    if (!validSessionId(sessionId)) return { status: 400, body: { error: 'invalid-session' } }
-    const socket = sessionSocketPath(sessionId, paths)
-    if (await live(socket)) return { status: 200, body: { state: 'live', sessionId, socket } }
-    if (starts.has(sessionId)) return { status: 200, body: { state: 'starting', sessionId } }
-
-    starts.set(sessionId, Date.now())
-    try {
-      const nvim = resolve()
-      if (!nvim.available) {
-        const command = buildLaunchCommand({
-          nvimPath: null,
-          socketPath: socket,
-          env: paths,
-          installHint: installHint() ?? 'Neovim 0.11.2 or newer was not found.',
-        })
-        return { status: 200, body: { state: 'missing', sessionId, command, nvim, checks: readiness({ packageRoot, env, nvim }).checks } }
-      }
-
-      ensurePrivateDir(paths.runtimeDir)
-      if (existsSync(socket)) {
-        try {
-          const stat = lstatSync(socket)
-          if (stat.isSocket() || stat.isFile()) unlinkSync(socket)
-        } catch {
-          // A racing fresh socket is handled by the next live check.
-        }
-      }
-      const seeded = await seed({ packageRoot, paths, env })
-      const command = buildLaunchCommand({
-        nvimPath: nvim.path,
-        socketPath: socket,
-        env: paths,
-        installHint: installHint() ?? undefined,
-      })
-      return {
-        status: 200,
-        body: {
-          state: 'ready',
-          sessionId,
-          socket,
-          command,
-          nvim,
-          seeded,
-          checks: readiness({ packageRoot, env, nvim }).checks,
-        },
-      }
-    } finally {
-      setTimeout(() => starts.delete(sessionId), 30_000).unref?.()
-    }
+  async function launch(sessionId, options = {}) {
+    return await starter.launch(sessionId, options)
   }
 
   async function editorStatus(sessionId) {
@@ -210,7 +163,9 @@ export function createRoutes(options) {
           return
         }
         try {
-          const result = await launch(body.sessionId)
+          const result = body.terminalId !== undefined
+            ? starter.pending(body.sessionId, body.terminalId)
+            : await starter.launch(body.sessionId)
           sendJson(res, result.status, result.body)
         } catch (error) {
           sendJson(res, 500, { error: 'launch-failed', message: error instanceof Error ? error.message : 'unknown' })

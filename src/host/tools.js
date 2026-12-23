@@ -1,7 +1,8 @@
 /** Host tools that operate on the Session's live Neovim editor. */
 import { existsSync, realpathSync, statSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { EDIT_LUA, READ_LUA, SHOW_LUA } from './lua.js'
+import { EDIT_LUA, READ_LUA, REVEAL_LUA, SHOW_LUA } from './lua.js'
 import { isSocketLive, nvimLua } from './rpc.js'
 import { isInside, sessionSocketPath } from './paths.js'
 
@@ -114,6 +115,26 @@ export async function showEditor({ socket, workspace, path, line, end_line, col,
 }
 
 /**
+ * @param {{ socket: string, workspace: string, path: string, line: number, end_line?: number, col?: number, signal?: AbortSignal }} options
+ */
+export async function revealEditor({ socket, workspace, path, line, end_line, col, signal }) {
+  const start = requiredInt(line, 'line')
+  const rangeEndInput = optionalInt(end_line, 'end_line')
+  if (rangeEndInput !== undefined && rangeEndInput < start) throw new Error('end_line must not be before line')
+  if (rangeEndInput !== undefined && rangeEndInput - start >= 400) throw new Error('reveal range is limited to 400 lines')
+  const target = resolveWorkspacePath(workspace, path, { mustExist: true })
+  if (statSync(target.path).isDirectory()) throw new Error('path is a directory')
+  await connect(socket, signal)
+  const result = await nvimLua(socket, REVEAL_LUA, [
+    target.path,
+    start,
+    rangeEndInput ?? start,
+    optionalInt(col, 'col') ?? 1,
+  ], { signal })
+  return { ...result, path: target.path, relative_path: withRelative(target.root, target.path) }
+}
+
+/**
  * @param {{ socket: string, workspace: string, path: string, start_line: number, end_line: number, lines: string[], signal?: AbortSignal }} options
  */
 export async function editEditor({ socket, workspace, path, start_line, end_line, lines, signal }) {
@@ -140,9 +161,9 @@ export async function editEditor({ socket, workspace, path, start_line, end_line
 /**
  * Register the three tools and the short prompt section.
  * @param {any} scope service-bearing context
- * @param {{ paths: ReturnType<import('./paths.js').editorPaths> }} options
+ * @param {{ paths: ReturnType<import('./paths.js').editorPaths>, starter?: ReturnType<import('./starter.js').createStarter> }} options
  */
-export function registerTools(scope, { paths }) {
+export function registerTools(scope, { paths, starter }) {
   const socketFor = (exec) => {
     const session = exec.agent?.session
     if (session === undefined) throw new Error('vim tools require an agent Session')
@@ -152,6 +173,39 @@ export function registerTools(scope, { paths }) {
     const session = exec.agent?.session
     if (session === undefined) throw new Error('vim tools require an agent Session')
     return scope.workingDirectory.get(session)
+  }
+
+  const startForReveal = async (exec, socket) => {
+    const session = exec.agent?.session
+    if (session === undefined) throw new Error('vim tools require an agent Session')
+    if (scope.typertGateway?.hasLiveClient?.() !== true) {
+      throw new Error('LazyVim is not running and no Web client is open to start it.')
+    }
+    if (starter === undefined || scope.terminalController === undefined) {
+      throw new Error('LazyVim cannot be started from this Host.')
+    }
+    const terminalId = `lazyvim-${randomUUID()}`
+    const plan = await starter.launch(session.id, { terminalId })
+    if (plan.body.state === 'live') return
+    if (plan.body.state === 'missing') throw new Error('Neovim is not available, so LazyVim cannot be started.')
+    if (plan.body.state !== 'ready') throw new Error('A LazyVim start is already in progress. Try again shortly.')
+    const environment = await scope.terminalController.environment(exec.agent, exec.signal)
+    try {
+      await scope.terminalController.create(exec.agent, {
+        id: terminalId,
+        cols: Math.min(120, environment.maxCols),
+        rows: Math.min(32, environment.maxRows),
+      }, exec.signal)
+    } catch (error) {
+      starter.cancel(session.id, terminalId)
+      throw error
+    }
+    const deadline = Date.now() + 25_000
+    while (Date.now() < deadline) {
+      if (await isSocketLive(socket, { signal: exec.signal })) return
+      await new Promise((resolve) => setTimeout(resolve, 250))
+    }
+    throw new Error('LazyVim did not become ready in time. The terminal was opened; open LazyVim there or use the guide.')
   }
 
   const definitions = [
@@ -194,6 +248,43 @@ export function registerTools(scope, { paths }) {
       },
     },
     {
+      name: 'vim_reveal',
+      description: 'Reveal a file and line range in the Session\'s LazyVim editor: open or focus the real buffer, put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_show for a non-intrusive floating preview.',
+      parameters: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['path', 'line'],
+        properties: {
+          path: { type: 'string', description: 'Path inside the Session workspace, absolute or relative.' },
+          line: { type: 'integer', minimum: 1, description: 'Line to focus (1-based).' },
+          end_line: { type: 'integer', minimum: 1, description: 'Last line to mark (default line, at most 400 lines from line).' },
+          col: { type: 'integer', minimum: 1, description: 'Column to focus (1-based, clamped to the line).' },
+        },
+      },
+      output: OUTPUT,
+      timeoutMs: 45_000,
+      async execute(args, exec) {
+        const socket = socketFor(exec)
+        const workspace = workspaceFor(exec)
+        const request = {
+          socket,
+          workspace,
+          path: requireString(args?.path, 'path'),
+          line: requiredInt(args?.line, 'line'),
+          end_line: args?.end_line,
+          col: args?.col,
+          signal: exec.signal,
+        }
+        try {
+          return await revealEditor(request)
+        } catch (error) {
+          if (!(error instanceof Error) || error.message !== NO_EDITOR) throw error
+          await startForReveal(exec, socket)
+          return await revealEditor(request)
+        }
+      },
+    },
+    {
       name: 'vim_edit',
       description: 'Replace an inclusive line range in a file in the Session\'s live LazyVim editor. The edit is applied to the buffer, undoable with Neovim\'s undo, and is not saved; the user must review and save. Returns a diff.',
       parameters: {
@@ -233,7 +324,7 @@ export function registerTools(scope, { paths }) {
     text: [
       'The Session can have a live LazyVim/Neovim editor.',
       'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
-      'vim_show creates a read-only preview without moving the active buffer or selection.',
+      'vim_show creates a read-only preview without moving the active buffer or selection. Use vim_reveal when you want the person to look at a specific place: it opens or focuses that file in the real editor, moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_reveal starts LazyVim in a new core terminal tab when the Web client is open.',
       'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',
       'These tools are scoped to this Session and its workspace; a second Session must not reach this editor.',
     ].join(' '),

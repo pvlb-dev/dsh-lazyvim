@@ -22,8 +22,10 @@ Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal.
   TOML, Debugger-Kern, Prettier und ESLint.
 - Starter-Optionen: Umbruch mit `+++`-Markierung, Maus und Leerzeichen mit
   Zwei-Space-Einrückung (Pythons empfohlener Vier-Space-Stil ist aus).
-- Agentenwerkzeuge `vim_read`, `vim_show` und `vim_edit` über den RPC-Socket
-  der Session.
+- Agentenwerkzeuge `vim_read`, `vim_show`, `vim_reveal` und `vim_edit` über den
+  RPC-Socket der Session. `vim_reveal` öffnet/fokussiert einen echten Buffer und
+  markiert einen Bereich; ohne laufenden Editor startet es LazyVim in einem
+  Core-Terminal. `vim_show` bleibt die nicht-eingreifende Floating-Vorschau.
 - Ein Composer-Control, das die aktuelle visuelle Auswahl als Quote über die
   öffentliche Input-Action-Fläche einfügt; es ist kein Agentenwerkzeug.
 

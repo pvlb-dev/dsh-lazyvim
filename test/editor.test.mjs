@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import test from 'node:test'
 import { resolveBundledNvim } from '../src/host/bundle.js'
 import { isSocketLive, nvimRequest } from '../src/host/rpc.js'
-import { editEditor, readEditor, showEditor } from '../src/host/tools.js'
+import { editEditor, readEditor, revealEditor, showEditor } from '../src/host/tools.js'
 
 const nvim = resolveBundledNvim({ packageRoot: new URL('../', import.meta.url).pathname, platform: 'linux', arch: 'x64' })
 
@@ -95,6 +95,31 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
 
     await assert.rejects(() => showEditor({ socket, workspace, path: outside }), /outside this Session workspace/u)
     await assert.rejects(() => editEditor({ socket, workspace, path: outside, start_line: 1, end_line: 1, lines: [] }), /outside this Session workspace/u)
+
+    const otherBefore = readFileSync(other, 'utf8')
+    const revealed = await revealEditor({ socket, workspace, path: other, line: 2, end_line: 2, col: 3 })
+    assert.equal(revealed.opened, true)
+    assert.equal(revealed.marked, true)
+    assert.equal(revealed.focused, true)
+    assert.equal(revealed.relative_path, 'other.lua')
+    const activeAfterReveal = await readEditor({ socket, workspace })
+    assert.equal(activeAfterReveal.path, other)
+    assert.equal(activeAfterReveal.cursor.line, 2)
+    assert.equal(activeAfterReveal.mode, 'n')
+    const buffer = await nvimRequest(socket, 'nvim_get_current_buf', [])
+    const namespaces = await nvimRequest(socket, 'nvim_get_namespaces', [])
+    const marks = await nvimRequest(socket, 'nvim_buf_get_extmarks', [buffer, namespaces['dsh-lazyvim-reveal'], 0, -1, {}])
+    assert.equal(marks.length, 1)
+    assert.equal(readFileSync(other, 'utf8'), otherBefore)
+
+    const switched = await revealEditor({ socket, workspace, path: file, line: 3 })
+    assert.equal(switched.opened, false)
+    const returned = await readEditor({ socket, workspace })
+    assert.equal(returned.path, file)
+    assert.equal(returned.cursor.line, 3)
+
+    await assert.rejects(() => revealEditor({ socket, workspace, path: outside, line: 1 }), /outside this Session workspace/u)
+    await assert.rejects(() => revealEditor({ socket, workspace, path: join(workspace, 'missing.lua'), line: 1 }), /not found/u)
   } finally {
     child.kill('SIGTERM')
     await delay(100)

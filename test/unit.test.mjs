@@ -11,6 +11,7 @@ import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
 import { loadEditorStatus, loadSelection, selectionSummary } from '../src/client/selection.js'
+import { createStarter } from '../src/host/starter.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
 
@@ -193,6 +194,50 @@ test('client plan validation rejects malformed Host replies', () => {
 test('findOpenedTerminal includes a new terminal and ignores the old one', async () => {
   assert.equal(findOpenedTerminal(new Set(['old']), [{ id: 'old', kind: 'terminal' }, { id: 'new', kind: 'terminal' }])?.id, 'new')
   assert.equal(findOpenedTerminal(new Set(['old']), [{ id: 'old', kind: 'terminal' }]), undefined)
+})
+
+test('the starter reserves a reveal launch without double-starting and exposes it only to its terminal', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-starter-'))
+  const env = {
+    ...process.env,
+    HOME: join(root, 'home'),
+    XDG_RUNTIME_DIR: root,
+    XDG_CONFIG_HOME: join(root, 'config'),
+    XDG_DATA_HOME: join(root, 'data'),
+    XDG_STATE_HOME: join(root, 'state'),
+    XDG_CACHE_HOME: join(root, 'cache'),
+  }
+  try {
+    const starter = createStarter({
+      packageRoot: PACKAGE_ROOT,
+      env,
+      paths: editorPaths(env, join(root, 'home')),
+      seed: async () => ({ seeded: true }),
+      live: async () => false,
+    })
+    const ready = await starter.launch('session-1', { terminalId: 'lazyvim-test' })
+    assert.equal(ready.body.state, 'ready')
+    assert.deepEqual(starter.pending('session-1', 'lazyvim-test').body, ready.body)
+    assert.equal(starter.pending('session-1', 'another-terminal').body.state, 'idle')
+    assert.equal((await starter.launch('session-1')).body.state, 'starting')
+    starter.cancel('session-1', 'lazyvim-test')
+    assert.equal(starter.pending('session-1', 'lazyvim-test').body.state, 'idle')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('loadLaunchPlan forwards an optional terminal id', async () => {
+  let request
+  const reply = await loadLaunchPlan('abc', {
+    terminalId: 'lazyvim-test',
+    fetchImpl: async (url, init) => {
+      request = { url, init }
+      return new Response(JSON.stringify({ state: 'ready', command: 'nvim --listen /tmp/x', sessionId: 'abc' }), { status: 200 })
+    },
+  })
+  assert.deepEqual(JSON.parse(request.init.body), { sessionId: 'abc', terminalId: 'lazyvim-test' })
+  assert.equal(reply.plan.state, 'ready')
 })
 
 test('loadLaunchPlan posts the Session id and sanitizes the reply', async () => {

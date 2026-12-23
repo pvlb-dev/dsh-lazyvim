@@ -1,6 +1,7 @@
 /** Register the LazyVim tab and the combined LazyVim | Lazygit guide card. */
 import { de, en } from './locales.js'
 import { EditorSelectionControl } from './EditorSelectionControl.jsx'
+import { EditorTerminalOpener } from './EditorTerminalOpener.jsx'
 import { LazyLine } from './LazyLine.jsx'
 import { LazyVimStarting } from './Starting.jsx'
 import { launchInTerminal } from './launcher.js'
@@ -45,6 +46,55 @@ export function apply(ctx) {
     key: 'dsh-lazygit',
     locale: LOCALE_NS,
   }, LazyLine)), 'dsh-lazyvim: lazy line')
+
+  const watches = new Map()
+  const opening = new Set()
+  const openEditorTerminal = async (sessionId, info) => {
+    const { plan } = await loadLaunchPlan(sessionId, { terminalId: info.id })
+    if (plan.state !== 'ready' || typeof plan.command !== 'string') return
+    if (ctx.webTerminals.isRepresented(sessionId, info.id)) return
+    const before = new Set(ctx.sidebarRight.tabsIn(sessionId)
+      .filter((tab) => tab.kind === 'terminal')
+      .map((tab) => tab.id))
+    try {
+      ctx.sidebarRight.openTabIn(sessionId, 'terminal', { params: { terminalId: info.id } })
+    } catch {
+      return
+    }
+    const opened = ctx.sidebarRight.tabsIn(sessionId)
+      .find((tab) => tab.kind === 'terminal' && !before.has(tab.id))
+    if (opened === undefined) return
+    ctx.webTerminals.bind(sessionId, opened.contentId, info.id)
+    await launchInTerminal({
+      sessionId,
+      before,
+      sidebarRight: ctx.sidebarRight,
+      webTerminals: ctx.webTerminals,
+      title: t('title'),
+      command: plan.command,
+    })
+  }
+  const watchEditorTerminals = (sessionId) => ctx.webTerminals.watch(sessionId, (terminals) => {
+    for (const info of terminals) {
+      if (info.origin !== 'user' || info.state !== 'running' || !info.id.startsWith('lazyvim-')) continue
+      if (opening.has(info.id) || ctx.webTerminals.isRepresented(sessionId, info.id)) continue
+      opening.add(info.id)
+      void openEditorTerminal(sessionId, info).catch(() => {}).finally(() => { opening.delete(info.id) })
+    }
+  })
+  ctx.effect(() => ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
+    name: 'conversation.session.header.actions',
+    id: 'dsh-lazyvim-editor-open',
+    locale: LOCALE_NS,
+    inject: (sessionId) => {
+      let watch = watches.get(sessionId)
+      if (watch === undefined) {
+        watch = { watchEditorTerminals: () => watchEditorTerminals(sessionId) }
+        watches.set(sessionId, watch)
+      }
+      return watch
+    },
+  }, EditorTerminalOpener)), 'dsh-lazyvim: editor terminal watcher')
 
   ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
     name: 'conversation.composer.dock',

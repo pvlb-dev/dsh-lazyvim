@@ -2,6 +2,7 @@
 import { fileURLToPath } from 'node:url'
 import { editorPaths } from './paths.js'
 import { registerRoutes } from './routes.js'
+import { createStarter } from './starter.js'
 import { registerTools } from './tools.js'
 
 export const PACKAGE_ROOT = fileURLToPath(new URL('../', import.meta.url))
@@ -11,6 +12,7 @@ export const PACKAGE_ROOT = fileURLToPath(new URL('../', import.meta.url))
  */
 export function apply(ctx) {
   const paths = editorPaths(process.env)
+  const starter = createStarter({ packageRoot: PACKAGE_ROOT, env: process.env, paths })
 
   if (typeof ctx.inject === 'function') {
     ctx.inject(['webServer', 'agents', 'workingDirectory'], (scope) => {
@@ -18,14 +20,15 @@ export function apply(ctx) {
         packageRoot: PACKAGE_ROOT,
         env: process.env,
         paths,
+        starter,
         workspaceFor: (sessionId) => {
           const agent = scope.agents.get(sessionId)
           return agent === undefined ? undefined : scope.workingDirectory.get(agent.session)
         },
       })
     })
-    ctx.inject(['tools', 'systemPrompt', 'workingDirectory'], (scope) => {
-      registerTools(scope, { paths })
+    ctx.inject(['tools', 'systemPrompt', 'workingDirectory', 'terminalController', 'typertGateway'], (scope) => {
+      registerTools(scope, { paths, starter })
     })
   } else {
     if (ctx.webServer !== undefined) {
@@ -33,6 +36,7 @@ export function apply(ctx) {
         packageRoot: PACKAGE_ROOT,
         env: process.env,
         paths,
+        starter,
         workspaceFor: (sessionId) => {
           const agent = ctx.agents?.get?.(sessionId)
           return agent === undefined ? undefined : ctx.workingDirectory?.get?.(agent.session)
@@ -40,7 +44,7 @@ export function apply(ctx) {
       })
     }
     if (ctx.tools !== undefined && ctx.systemPrompt !== undefined && ctx.workingDirectory !== undefined) {
-      registerTools(ctx, { paths })
+      registerTools(ctx, { paths, starter })
     }
   }
 }

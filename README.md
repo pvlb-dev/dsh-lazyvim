@@ -5,9 +5,9 @@ editor runs in the **existing core terminal** in the Session workspace; the
 agent is linked to the same live buffers through `vim_read`, `vim_show` and
 `vim_edit`.
 
-**Status:** `0.2.0` adds the composer editor-selection link; `0.1.0` is the
-first public release. See [Releases](#releases) for the registry/npm state and
-maintainer approval.
+**Status:** `0.2.0` is the current release with the composer editor-selection
+link; `0.3.0` is in development with `vim_reveal` and on-demand editor start.
+See [Releases](#releases) for the registry/npm state and maintainer approval.
 
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
@@ -98,11 +98,16 @@ The agent has these tools in the Session's own editor:
   diagnostics. It reads the live visual selection without changing the buffer.
 - `vim_show` — read-only floating preview of a file or line range without
   changing the active buffer, cursor, selection or unsaved state.
+- `vim_reveal` — open or focus the real file at a line/range, move the cursor
+  and mark the range. It intentionally leaves visual/insert mode; it never
+  edits text. If no editor is live, it starts LazyVim in a new core terminal tab
+  when the Web client is open.
 - `vim_edit` — replace an inclusive line range in the target buffer, never
   saving to disk. The change is undoable in Neovim. Review and save it there.
 
-All three are scoped to the calling Session and its workspace. A second Session
-cannot use this Session's editor. If Neovim is not running, they report that.
+All tools are scoped to the calling Session and its workspace. A second Session
+cannot use this Session's editor. `vim_read`, `vim_show` and `vim_edit` report a
+missing editor; `vim_reveal` can start one.
 
 While a LazyVim editor is live, the composer offers **Attach editor selection**.
 It asks the Host for the same Session socket's current visual selection and
