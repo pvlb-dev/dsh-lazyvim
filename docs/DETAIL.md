@@ -20,6 +20,9 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
   selected through DSH's terminal-font setting.
 - Default language extras: TypeScript/JavaScript, JSON, YAML, Markdown, Python,
   Docker, TOML, debugger core, Prettier and ESLint.
+- Starter options: wrap with the `+++` continuation marker, mouse, and
+  spaces-for-tabs with two-space indentation (Python's four-space recommended
+  style is disabled).
 - Agent tools `vim_read`, `vim_show` and `vim_edit` over the Session's Neovim
   RPC socket.
 

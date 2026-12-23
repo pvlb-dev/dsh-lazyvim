@@ -62,13 +62,20 @@ test('the real package seeds a LazyVim profile that starts without fetching plug
     const seeded = await seedProfile({ packageRoot: PACKAGE_ROOT, paths })
     assert.equal(seeded.configSeeded, true)
     assert.equal(seeded.lazySeeded, true)
-    const result = spawnSync(bundled.path, ['--headless', '-c', "lua local s=require('lazy').stats(); print('LAZY_OK', s.count)", '-c', 'qa!'], {
+    const result = spawnSync(bundled.path, [
+      '--headless',
+      '-c', "lua local s=require('lazy').stats(); print('LAZY_OK', s.count)",
+      '-c', "lua vim.cmd('set filetype=python'); print('OPTIONS', vim.o.wrap, vim.o.showbreak == '+++ ', vim.o.mouse, vim.o.expandtab, vim.bo.shiftwidth, vim.bo.tabstop, vim.bo.softtabstop, vim.bo.expandtab, vim.g.python_recommended_style)",
+      '-c', 'qa!',
+    ], {
       env: { ...env, NVIM_APPNAME: 'dsh-lazyvim' },
       encoding: 'utf8',
       timeout: 60_000,
     })
     assert.equal(result.status, 0, result.stderr)
-    assert.match(`${result.stdout}\n${result.stderr}`, /LAZY_OK 42/u)
+    const output = `${result.stdout}\n${result.stderr}`
+    assert.match(output, /LAZY_OK 42/u)
+    assert.match(output, /OPTIONS true true a true 2 2 2 true 0/u)
   } finally {
     rmSync(base, { recursive: true, force: true })
   }

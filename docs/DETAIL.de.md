@@ -20,6 +20,8 @@ Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal.
   ausgeliefert und über DSHs Terminal-Schriftart-Einstellung gewählt.
 - Standard-Extras: TypeScript/JavaScript, JSON, YAML, Markdown, Python, Docker,
   TOML, Debugger-Kern, Prettier und ESLint.
+- Starter-Optionen: Umbruch mit `+++`-Markierung, Maus und Leerzeichen mit
+  Zwei-Space-Einrückung (Pythons empfohlener Vier-Space-Stil ist aus).
 - Agentenwerkzeuge `vim_read`, `vim_show` und `vim_edit` über den RPC-Socket
   der Session.
 
