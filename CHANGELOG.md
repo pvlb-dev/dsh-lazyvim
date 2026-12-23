@@ -12,6 +12,8 @@
   through the same launch path as the guide, using a user terminal and a client
   terminal watcher. The guide and agent start share a reservation and cannot
   start two editors.
+- Clear a lingering `vim_notify` floating preview when `vim_show` opens the
+  real file; a non-focusable overlay could otherwise swallow pointer input.
 
 ## 0.2.0 — 2026-12-23
 

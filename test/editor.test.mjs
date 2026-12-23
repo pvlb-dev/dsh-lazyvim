@@ -102,6 +102,7 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
     assert.equal(revealed.marked, true)
     assert.equal(revealed.focused, true)
     assert.equal(revealed.relative_path, 'other.lua')
+    assert.equal(await nvimRequest(socket, 'nvim_exec_lua', ['return _G.__dsh_lazyvim_preview == nil', []]), true)
     const activeAfterReveal = await readEditor({ socket, workspace })
     assert.equal(activeAfterReveal.path, other)
     assert.equal(activeAfterReveal.cursor.line, 2)
