@@ -5,9 +5,9 @@ editor runs in the **existing core terminal** in the Session workspace; the
 agent is linked to the same live buffers through `vim_read`, `vim_show` and
 `vim_edit`.
 
-**Status:** `0.1.0` — first public release. The package is on the pvlb.dev
-Forgejo registry and staged on npmjs (a maintainer approves the stage with 2FA;
-see [Releases](#releases)).
+**Status:** `0.1.0` is the first public release; the source is preparing
+`0.2.0` with the composer editor-selection link. See [Releases](#releases) for
+the registry/npm state and maintainer approval.
 
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
@@ -103,6 +103,12 @@ The agent has these tools in the Session's own editor:
 
 All three are scoped to the calling Session and its workspace. A second Session
 cannot use this Session's editor. If Neovim is not running, they report that.
+
+While a LazyVim editor is live, the composer offers **Attach editor selection**.
+It asks the Host for the same Session socket's current visual selection and
+inserts it as an atomic composer quote through the public input action face. It
+is a composer control, not an agent tool. The selection is read only when the
+control is clicked; there is no live cursor stream or follow mode.
 
 ## First-run notes
 

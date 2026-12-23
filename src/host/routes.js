@@ -7,9 +7,12 @@ import { buildLaunchCommand } from './launch.js'
 import { editorPaths, ensurePrivateDir, sessionSocketPath } from './paths.js'
 import { isSocketLive } from './rpc.js'
 import { seedProfile } from './seed.js'
+import { NO_EDITOR, readEditor } from './tools.js'
 
 export const INFO_PATH = '/dsh-lazyvim/info'
 export const LAUNCH_PATH = '/dsh-lazyvim/launch'
+export const EDITOR_PATH = '/dsh-lazyvim/editor'
+export const SELECTION_PATH = '/dsh-lazyvim/selection'
 export const FONT_PATH = '/dsh-lazyvim/fonts/JetBrainsMonoNerdFont-Regular.ttf'
 export const FONT_FILE = 'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf'
 
@@ -45,7 +48,9 @@ function validSessionId(value) {
  *   paths?: ReturnType<typeof editorPaths>,
  *   resolve?: typeof resolveNvim,
  *   seed?: typeof seedProfile,
- *   live?: typeof isSocketLive
+ *   live?: typeof isSocketLive,
+ *   readEditor?: typeof readEditor,
+ *   workspaceFor?: (sessionId: string) => string | undefined | Promise<string | undefined>
  * }} options
  */
 export function createRoutes(options) {
@@ -55,6 +60,8 @@ export function createRoutes(options) {
   const resolve = options.resolve ?? ((args) => resolveNvim({ packageRoot, env, ...args }))
   const seed = options.seed ?? seedProfile
   const live = options.live ?? isSocketLive
+  const read = options.readEditor ?? readEditor
+  const workspaceFor = options.workspaceFor
   const starts = new Map()
 
   async function info() {
@@ -124,6 +131,55 @@ export function createRoutes(options) {
     }
   }
 
+  async function editorStatus(sessionId) {
+    if (!validSessionId(sessionId)) return { status: 400, body: { error: 'invalid-session' } }
+    return {
+      status: 200,
+      body: { state: (await live(sessionSocketPath(sessionId, paths))) ? 'live' : 'idle' },
+    }
+  }
+
+  async function selection(sessionId) {
+    if (!validSessionId(sessionId)) return { status: 400, body: { error: 'invalid-session' } }
+    let workspace
+    try {
+      workspace = typeof workspaceFor === 'function' ? await workspaceFor(sessionId) : undefined
+    } catch {
+      workspace = undefined
+    }
+    if (typeof workspace !== 'string' || workspace.length === 0) {
+      return { status: 409, body: { error: 'editor-unavailable' } }
+    }
+    const socket = sessionSocketPath(sessionId, paths)
+    try {
+      const editor = await read({ socket, workspace })
+      const found = editor.selection
+      if (found === null || typeof found !== 'object' || typeof found.text !== 'string' || found.text.trim() === '') {
+        return { status: 409, body: { error: 'no-selection' } }
+      }
+      return {
+        status: 200,
+        body: {
+          state: 'selection',
+          path: editor.path,
+          relative_path: editor.relative_path,
+          mode: found.mode,
+          start_line: found.start_line,
+          end_line: found.end_line,
+          text: found.text,
+          truncated: found.truncated === true,
+        },
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : ''
+      if (message === NO_EDITOR) return { status: 409, body: { error: 'editor-unavailable' } }
+      if (message === 'the active buffer has no file path' || message.startsWith('the active buffer is a directory')) {
+        return { status: 409, body: { error: 'no-file' } }
+      }
+      return { status: 500, body: { error: 'selection-unavailable' } }
+    }
+  }
+
   function handler(scope) {
     return async (req, res, peer) => {
       let connection
@@ -158,6 +214,38 @@ export function createRoutes(options) {
           sendJson(res, result.status, result.body)
         } catch (error) {
           sendJson(res, 500, { error: 'launch-failed', message: error instanceof Error ? error.message : 'unknown' })
+        }
+        return
+      }
+      if (req.method === 'POST' && req.url?.split('?')[0] === EDITOR_PATH) {
+        let body
+        try {
+          body = await readJsonBody(req, 2048)
+        } catch {
+          sendJson(res, 400, { error: 'invalid-json' })
+          return
+        }
+        try {
+          const result = await editorStatus(body.sessionId)
+          sendJson(res, result.status, result.body)
+        } catch {
+          sendJson(res, 500, { error: 'editor-status-unavailable' })
+        }
+        return
+      }
+      if (req.method === 'POST' && req.url?.split('?')[0] === SELECTION_PATH) {
+        let body
+        try {
+          body = await readJsonBody(req)
+        } catch {
+          sendJson(res, 400, { error: 'invalid-json' })
+          return
+        }
+        try {
+          const result = await selection(body.sessionId)
+          sendJson(res, result.status, result.body)
+        } catch {
+          sendJson(res, 500, { error: 'selection-unavailable' })
         }
         return
       }
@@ -198,7 +286,7 @@ export function createRoutes(options) {
     createReadStream(file).on('error', () => res.destroy()).pipe(res)
   }
 
-  return { paths, info, launch, handler, fontHandler }
+  return { paths, info, launch, editorStatus, selection, handler, fontHandler }
 }
 
 /**
@@ -222,6 +310,18 @@ export function registerRoutes(scope, options) {
     auth: 'required',
     handler,
   }), 'dsh-lazyvim: launch route')
+  scope.effect(() => scope.webServer.register({
+    kind: 'exact',
+    path: EDITOR_PATH,
+    auth: 'required',
+    handler,
+  }), 'dsh-lazyvim: editor status route')
+  scope.effect(() => scope.webServer.register({
+    kind: 'exact',
+    path: SELECTION_PATH,
+    auth: 'required',
+    handler,
+  }), 'dsh-lazyvim: selection route')
   scope.effect(() => scope.webServer.register({
     kind: 'exact',
     path: FONT_PATH,

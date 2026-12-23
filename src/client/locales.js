@@ -8,6 +8,11 @@ export const en = {
   startingAgain: 'LazyVim is already starting in this Session.',
   alreadyOpen: 'LazyVim is already open in this Session. Use its terminal tab.',
   failed: 'LazyVim could not be started.',
+  attachSelection: 'Attach editor selection',
+  editorUnavailable: 'LazyVim is not running in this Session. Open LazyVim first.',
+  noSelection: 'Select lines in LazyVim first.',
+  noFile: 'Open a file in LazyVim first.',
+  attachFailed: 'The editor selection could not be attached.',
 }
 
 export const de = {
@@ -20,4 +25,9 @@ export const de = {
   startingAgain: 'LazyVim wird in dieser Session bereits gestartet.',
   alreadyOpen: 'LazyVim ist in dieser Session bereits offen. Nutze den Terminal-Tab.',
   failed: 'LazyVim konnte nicht gestartet werden.',
+  attachSelection: 'Editor-Auswahl anhängen',
+  editorUnavailable: 'LazyVim läuft in dieser Session nicht. Öffne zuerst LazyVim.',
+  noSelection: 'Markiere zuerst Zeilen in LazyVim.',
+  noFile: 'Öffne zuerst eine Datei in LazyVim.',
+  attachFailed: 'Die Editor-Auswahl konnte nicht angehängt werden.',
 }

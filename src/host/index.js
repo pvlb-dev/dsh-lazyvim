@@ -13,15 +13,31 @@ export function apply(ctx) {
   const paths = editorPaths(process.env)
 
   if (typeof ctx.inject === 'function') {
-    ctx.inject(['webServer'], (scope) => {
-      registerRoutes(scope, { packageRoot: PACKAGE_ROOT, env: process.env, paths })
+    ctx.inject(['webServer', 'agents', 'workingDirectory'], (scope) => {
+      registerRoutes(scope, {
+        packageRoot: PACKAGE_ROOT,
+        env: process.env,
+        paths,
+        workspaceFor: (sessionId) => {
+          const agent = scope.agents.get(sessionId)
+          return agent === undefined ? undefined : scope.workingDirectory.get(agent.session)
+        },
+      })
     })
     ctx.inject(['tools', 'systemPrompt', 'workingDirectory'], (scope) => {
       registerTools(scope, { paths })
     })
   } else {
     if (ctx.webServer !== undefined) {
-      registerRoutes(ctx, { packageRoot: PACKAGE_ROOT, env: process.env, paths })
+      registerRoutes(ctx, {
+        packageRoot: PACKAGE_ROOT,
+        env: process.env,
+        paths,
+        workspaceFor: (sessionId) => {
+          const agent = ctx.agents?.get?.(sessionId)
+          return agent === undefined ? undefined : ctx.workingDirectory?.get?.(agent.session)
+        },
+      })
     }
     if (ctx.tools !== undefined && ctx.systemPrompt !== undefined && ctx.workingDirectory !== undefined) {
       registerTools(ctx, { paths })

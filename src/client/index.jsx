@@ -1,5 +1,6 @@
 /** Register the LazyVim tab and the combined LazyVim | Lazygit guide card. */
 import { de, en } from './locales.js'
+import { EditorSelectionControl } from './EditorSelectionControl.jsx'
 import { LazyLine } from './LazyLine.jsx'
 import { LazyVimStarting } from './Starting.jsx'
 import { launchInTerminal } from './launcher.js'
@@ -44,6 +45,11 @@ export function apply(ctx) {
     key: 'dsh-lazygit',
     locale: LOCALE_NS,
   }, LazyLine)), 'dsh-lazyvim: lazy line')
+
+  ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
+    name: 'conversation.composer.dock',
+    locale: LOCALE_NS,
+  }, EditorSelectionControl)), 'dsh-lazyvim: editor selection link')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab',

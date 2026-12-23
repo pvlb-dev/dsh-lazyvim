@@ -24,6 +24,8 @@ Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal.
   Zwei-Space-Einrückung (Pythons empfohlener Vier-Space-Stil ist aus).
 - Agentenwerkzeuge `vim_read`, `vim_show` und `vim_edit` über den RPC-Socket
   der Session.
+- Ein Composer-Control, das die aktuelle visuelle Auswahl als Quote über die
+  öffentliche Input-Action-Fläche einfügt; es ist kein Agentenwerkzeug.
 
 ## Grenzen
 

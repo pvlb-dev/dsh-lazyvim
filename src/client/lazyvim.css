@@ -99,3 +99,51 @@
   font-size: 13px;
   text-align: center;
 }
+
+.dsh-lazyvim-attach {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 0 0;
+  color: var(--dsw-alias-label-secondary, inherit);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.dsh-lazyvim-attach-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 0.5px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  border-radius: var(--dsw-radius-md, 7px);
+  background: var(--dsw-alias-bg-layer-1, transparent);
+  color: var(--dsw-alias-label-primary, inherit);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dsh-lazyvim-attach-button:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));
+}
+
+.dsh-lazyvim-attach-button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, Highlight));
+  outline-offset: -2px;
+}
+
+.dsh-lazyvim-attach-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.dsh-lazyvim-attach-button svg {
+  flex: none;
+}
+
+.dsh-lazyvim-attach-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-tertiary, inherit);
+}

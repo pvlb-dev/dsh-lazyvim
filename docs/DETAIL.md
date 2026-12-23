@@ -25,6 +25,8 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
   style is disabled).
 - Agent tools `vim_read`, `vim_show` and `vim_edit` over the Session's Neovim
   RPC socket.
+- A composer control that attaches the current live visual selection as a
+  quote through the public input action face; it is not an agent tool.
 
 ## Boundaries
 

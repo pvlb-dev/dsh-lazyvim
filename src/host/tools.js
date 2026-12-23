@@ -12,7 +12,7 @@ const OUTPUT = {
   },
 }
 
-const NO_EDITOR = 'LazyVim editor is not running in this Session.'
+export const NO_EDITOR = 'LazyVim editor is not running in this Session.'
 const MAX_SELECTION = 20_000
 
 function requireString(value, name, { max = 4096 } = {}) {

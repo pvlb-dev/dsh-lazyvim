@@ -8,8 +8,9 @@ import test from 'node:test'
 import { parseNvimVersion, buildLaunchCommand, versionAtLeast } from '../src/host/launch.js'
 import { resolveBundledNvim } from '../src/host/bundle.js'
 import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
-import { resolveWorkspacePath } from '../src/host/tools.js'
+import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
+import { loadEditorStatus, loadSelection, selectionSummary } from '../src/client/selection.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
 
@@ -29,6 +30,78 @@ test('versionAtLeast compares all three components', () => {
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.2'), '0.11.2'), true)
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.11.1'), '0.11.2'), false)
   assert.equal(versionAtLeast(parseNvimVersion('NVIM v0.13.0'), '0.11.2'), true)
+})
+
+test('the editor selection route serializes the live visual range', async () => {
+  const routes = createRoutes({
+    packageRoot: PACKAGE_ROOT,
+    workspaceFor: async () => '/workspace',
+    readEditor: async () => ({
+      path: '/workspace/src/example.ts',
+      relative_path: 'src/example.ts',
+      selection: { mode: 'V', start_line: 2, end_line: 3, text: 'two\nthree', truncated: false },
+    }),
+  })
+  const result = await routes.selection('session-1')
+  assert.equal(result.status, 200)
+  assert.deepEqual(result.body, {
+    state: 'selection',
+    path: '/workspace/src/example.ts',
+    relative_path: 'src/example.ts',
+    mode: 'V',
+    start_line: 2,
+    end_line: 3,
+    text: 'two\nthree',
+    truncated: false,
+  })
+})
+
+test('the editor selection route distinguishes unavailable, empty and no-file states', async () => {
+  const base = { packageRoot: PACKAGE_ROOT, workspaceFor: async () => '/workspace' }
+  assert.equal((await createRoutes(base).selection('session-1')).body.error, 'editor-unavailable')
+  const empty = createRoutes({ ...base, readEditor: async () => ({ path: '/w/a', relative_path: 'a', selection: null }) })
+  assert.equal((await empty.selection('session-1')).body.error, 'no-selection')
+  const missing = createRoutes({
+    ...base,
+    readEditor: async () => { throw new Error(NO_EDITOR) },
+  })
+  assert.equal((await missing.selection('session-1')).body.error, 'editor-unavailable')
+})
+
+test('the editor status route reports the Session socket state', async () => {
+  const routes = createRoutes({
+    packageRoot: PACKAGE_ROOT,
+    live: async () => true,
+  })
+  assert.deepEqual((await routes.editorStatus('session-1')).body, { state: 'live' })
+})
+
+test('the composer selection helper posts the Session and sanitizes the reply', async () => {
+  const calls = []
+  const fetchImpl = async (path, init) => {
+    calls.push({ path, init })
+    return new Response(JSON.stringify({
+      state: 'selection',
+      path: '/workspace/src/a.ts',
+      relative_path: 'src/a.ts',
+      mode: 'v',
+      start_line: 1,
+      end_line: 1,
+      text: 'one',
+      truncated: false,
+    }), { status: 200, headers: { 'content-type': 'application/json' } })
+  }
+  const result = await loadSelection('session-1', { fetchImpl })
+  assert.equal(result.ok, true)
+  assert.equal(calls[0].path, '/dsh-lazyvim/selection')
+  assert.equal(JSON.parse(calls[0].init.body).sessionId, 'session-1')
+  assert.deepEqual(selectionSummary(result.selection), {
+    label: 'a.ts line 1',
+    title: 'src/a.ts',
+    detail: 'LazyVim · line 1',
+    body: 'one',
+  })
+  assert.equal(await loadEditorStatus('session-1', { fetchImpl: async () => new Response(JSON.stringify({ state: 'live' }), { status: 200 }) }), true)
 })
 
 test('the font route serves the bundled regular face', async () => {
