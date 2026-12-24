@@ -106,19 +106,15 @@ Before a release, with LazyVim live for the Session, run `npm run health`; it
 uses the same filtered report as the agent tool and exits non-zero unless the
 core LazyVim health section and required readiness are green.
 
-## Welcome and settings
-
-LazyVim opens with a small welcome window once per start. It explains what this
-bundle is, links to LazyVim, Neovim and this project, says clearly that this is
-not the LazyVim/Neovim project, and links the licenses. Press `t` to toggle
-"show on startup"; the preference lives in `~/.config/dsh-lazyvim/dsh-lazyvim.json`.
-`:DshLazyVimWelcome` opens it again. The file is not seeded over an existing
-profile; the welcome itself is loaded by the plugin, so old profiles see it too.
+## Settings and project info
 
 The gear at the end of the LazyVim | Lazygit guide card opens **LazyVim
-settings** in the right sidebar. There you can:
+settings** in the right sidebar. The tab also carries an always-visible **About
+dsh-lazyvim** section: what the bundle is and can do, links to LazyVim, Neovim
+and this project, a clear notice that this is not the LazyVim/Neovim project,
+and license links. Nothing is shown in Vim at startup.
 
-- toggle the welcome on startup;
+The settings tab lets you:
 - **Export config** as `dsh-lazyvim-config.tar.gz` (the config folder without
   `.git`) or **Import config** from such an archive; an import keeps a backup
   under `~/.local/share/dsh-lazyvim/backups/` and preserves the existing `.git`,

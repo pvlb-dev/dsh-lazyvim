@@ -14,10 +14,9 @@
   start two editors.
 - Clear a lingering `vim_notify` floating preview when `vim_show` opens the
   real file; a non-focusable overlay could otherwise swallow pointer input.
-- Add the LazyVim welcome window with a persisted "show on startup" toggle,
-  project/license links and a clear LazyVim/Neovim non-affiliation notice.
-- Add the LazyVim settings tab (gear in the guide capsule): welcome toggle,
-  config export/import with backup, and a dotfiles repository backup/restore.
+- Add the LazyVim settings tab (gear in the guide capsule): config
+  export/import with backup, a dotfiles repository backup/restore, and an
+  always-visible About section with project/attribution/license information.
 - `vim_show` now always opens the target in a new tab, so a reveal never
   displaces the user's current tab or unsaved editing context.
 - Add `vim_exec` (bounded Ex command output/errors; can save/quit/shell) and

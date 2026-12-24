@@ -32,16 +32,14 @@ test('settings default, round-trip and preserve unrelated keys', async () => {
   const { base, paths } = tempPaths()
   try {
     mkdirSync(paths.configDir, { recursive: true })
-    assert.deepEqual(await readSettings(paths), { welcome: true, dotfilesRepo: '', dotfilesBranch: 'main' })
-    writeFileSync(join(paths.configDir, SETTINGS_FILE), JSON.stringify({ custom: 'keep', welcome: false }))
-    assert.equal((await readSettings(paths)).welcome, false)
+    assert.deepEqual(await readSettings(paths), { dotfilesRepo: '', dotfilesBranch: 'main' })
+    writeFileSync(join(paths.configDir, SETTINGS_FILE), JSON.stringify({ custom: 'keep' }))
     const saved = await writeSettings(paths, { dotfilesRepo: 'git@example.test:me/dotfiles.git', dotfilesBranch: 'trunk' })
     assert.equal(saved.dotfilesRepo, 'git@example.test:me/dotfiles.git')
     const raw = JSON.parse(readFileSync(join(paths.configDir, SETTINGS_FILE), 'utf8'))
     assert.equal(raw.custom, 'keep')
-    assert.equal(raw.welcome, false)
     writeFileSync(join(paths.configDir, SETTINGS_FILE), '{broken')
-    assert.deepEqual(await readSettings(paths), { welcome: true, dotfilesRepo: '', dotfilesBranch: 'main' })
+    assert.deepEqual(await readSettings(paths), { dotfilesRepo: '', dotfilesBranch: 'main' })
   } finally {
     rmSync(base, { recursive: true, force: true })
   }
@@ -54,7 +52,7 @@ test('config archive exports without .git and imports with a backup', async () =
     mkdirSync(join(paths.configDir, '.git'), { recursive: true })
     writeFileSync(join(paths.configDir, 'init.lua'), '-- original\n')
     writeFileSync(join(paths.configDir, 'lua', 'config', 'options.lua'), 'return {}\n')
-    writeFileSync(join(paths.configDir, SETTINGS_FILE), JSON.stringify({ welcome: false }))
+    writeFileSync(join(paths.configDir, SETTINGS_FILE), JSON.stringify({ custom: 'archive' }))
     writeFileSync(join(paths.configDir, '.git', 'HEAD'), 'ref: refs/heads/main\n')
     const archive = await exportConfig(paths)
     try {
@@ -70,7 +68,7 @@ test('config archive exports without .git and imports with a backup', async () =
       assert.equal(result.restartRequired, true)
       assert.ok(existsSync(result.backup))
       assert.equal(readFileSync(join(paths.configDir, 'init.lua'), 'utf8'), '-- original\n')
-      assert.equal(JSON.parse(readFileSync(join(paths.configDir, SETTINGS_FILE), 'utf8')).welcome, false)
+      assert.equal(JSON.parse(readFileSync(join(paths.configDir, SETTINGS_FILE), 'utf8')).custom, 'archive')
       // The user's existing .git is not part of the archive and is preserved.
       assert.equal(existsSync(join(paths.configDir, '.git', 'HEAD')), true)
     } finally {

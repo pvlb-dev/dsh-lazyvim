@@ -43,10 +43,10 @@ Das Paket braucht dsh-lazygit installiert und selektiert. Installation und
 Erststart stehen im README.
 
 
-## Willkommen und Einstellungen
+## Einstellungen und Projektinfo
 
-Beim Start zeigt LazyVim ein kleines Willkommensfenster mit Projektlinks, dem
-Hinweis zur Nicht-Zugehörigkeit und dem Schalter „Beim Start zeigen“. Das Zahnrad
-in der LazyVim-|-Lazygit-Guideline öffnet den LazyVim-Einstellungs-Tab:
+Das Zahnrad in der LazyVim-|-Lazygit-Guideline öffnet den LazyVim-Einstellungs-Tab:
 Konfiguration als `dsh-lazyvim-config.tar.gz` exportieren/importieren (mit
-Sicherung) und über ein optionales Dotfiles-Repository sichern/wiederherstellen.
+Sicherung), über ein optionales Dotfiles-Repository sichern/wiederherstellen und
+einen immer sichtbaren Über-Abschnitt mit Projektlinks, Hinweis zur
+Nicht-Zugehörigkeit und Lizenzlinks lesen. Beim Vim-Start wird nichts angezeigt.

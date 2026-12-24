@@ -1,4 +1,4 @@
-/** LazyVim settings tab: welcome, config archive and dotfile repository. */
+/** LazyVim settings tab: config archive, dotfile repository and project info. */
 import { useEffect, useRef, useState } from 'react'
 
 const SETTINGS_PATH = '/dsh-lazyvim/settings'
@@ -12,7 +12,6 @@ async function readJson(response) {
 }
 
 export function LazyVimSettings({ t }) {
-  const [settings, setSettings] = useState({ welcome: true, dotfilesRepo: '', dotfilesBranch: 'main' })
   const [repo, setRepo] = useState('')
   const [branch, setBranch] = useState('main')
   const [busy, setBusy] = useState(false)
@@ -23,7 +22,6 @@ export function LazyVimSettings({ t }) {
     const response = await fetch(SETTINGS_PATH, { credentials: 'same-origin', cache: 'no-store' })
     if (!response.ok) { setMessage(t('settingsUnavailable')); return }
     const value = await readJson(response)
-    setSettings({ welcome: value.welcome !== false, dotfilesRepo: typeof value.dotfilesRepo === 'string' ? value.dotfilesRepo : '', dotfilesBranch: typeof value.dotfilesBranch === 'string' ? value.dotfilesBranch : 'main' })
     setRepo(typeof value.dotfilesRepo === 'string' ? value.dotfilesRepo : '')
     setBranch(typeof value.dotfilesBranch === 'string' ? value.dotfilesBranch : 'main')
   }
@@ -35,12 +33,9 @@ export function LazyVimSettings({ t }) {
       const response = await fetch(SETTINGS_PATH, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) })
       const value = await readJson(response)
       if (!response.ok) { setMessage(typeof value.message === 'string' ? value.message : t('settingsFailed')); return }
-      setSettings({ welcome: value.welcome !== false, dotfilesRepo: value.dotfilesRepo ?? '', dotfilesBranch: value.dotfilesBranch ?? 'main' })
       setMessage(success)
     } catch { setMessage(t('settingsFailed')) } finally { setBusy(false) }
   }
-
-  const toggleWelcome = () => { void save({ welcome: !settings.welcome }, t('settingsSaved')) }
 
   const exportConfig = async () => {
     setBusy(true); setMessage('')
@@ -86,14 +81,6 @@ export function LazyVimSettings({ t }) {
     <section className="dsh-lazyvim-settings" aria-busy={busy}>
       <h2 className="dsh-lazyvim-settings-title">{t('settings')}</h2>
       <div className="dsh-lazyvim-settings-card">
-        <h3>{t('welcomeTitle')}</h3>
-        <label className="dsh-lazyvim-switch">
-          <input type="checkbox" checked={settings.welcome} disabled={busy} onChange={toggleWelcome} />
-          <span>{t('welcomeOnStartup')}</span>
-        </label>
-        <p className="dsh-lazyvim-settings-hint">{t('welcomeHint')}</p>
-      </div>
-      <div className="dsh-lazyvim-settings-card">
         <h3>{t('configTitle')}</h3>
         <p className="dsh-lazyvim-settings-hint">{t('configHint')}</p>
         <div className="dsh-lazyvim-settings-row">
@@ -113,6 +100,22 @@ export function LazyVimSettings({ t }) {
           <button type="button" disabled={busy} onClick={() => void dotfiles(DOTFILES_BACKUP_PATH, t('backedUp'))}>{t('backup')}</button>
           <button type="button" disabled={busy} onClick={() => void dotfiles(DOTFILES_RESTORE_PATH, t('restored'))}>{t('restore')}</button>
         </div>
+      </div>
+      <div className="dsh-lazyvim-settings-card dsh-lazyvim-about">
+        <h3>{t('aboutTitle')}</h3>
+        <p>{t('aboutWhat')}</p>
+        <p>{t('aboutTools')}</p>
+        <p>{t('aboutNotAffiliated')}</p>
+        <ul>
+          <li><a href="https://www.lazyvim.org" target="_blank" rel="noreferrer">LazyVim</a> — {t('aboutLazyVim')}</li>
+          <li><a href="https://neovim.io" target="_blank" rel="noreferrer">Neovim</a> — {t('aboutNeovim')}</li>
+          <li><a href="https://git.pvlb.dev/dsh-plugins/dsh-lazyvim" target="_blank" rel="noreferrer">dsh-lazyvim</a> — {t('aboutProject')}</li>
+        </ul>
+        <p>{t('aboutLicenses')}{' '}
+          <a href="https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/src/branch/master/LICENSE" target="_blank" rel="noreferrer">Plugin</a> ·{' '}
+          <a href="https://github.com/LazyVim/LazyVim/blob/main/LICENSE" target="_blank" rel="noreferrer">LazyVim</a> ·{' '}
+          <a href="https://github.com/neovim/neovim/blob/master/LICENSE.txt" target="_blank" rel="noreferrer">Neovim</a>
+        </p>
       </div>
       {message !== '' && <p className="dsh-lazyvim-settings-message" role="status">{message}</p>}
     </section>

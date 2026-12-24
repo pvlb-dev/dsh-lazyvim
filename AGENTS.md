@@ -146,16 +146,17 @@ Add a row the first time a task makes you read a file twice.
 - **The live config root is trusted.** `~/.config/dsh-lazyvim` is accepted by
   the Vim tools in addition to the Session workspace; the repo starter remains
   the template for new profiles and seeding never overwrites.
-- **The welcome is plugin-loaded, not seeded.** `starter/dsh-welcome.lua` is
-  injected into every launch (`--cmd`), so existing profiles see it too. The
-  toggle and right-sidebar settings read/write `~/.config/dsh-lazyvim/dsh-lazyvim.json`;
-  never move the welcome into `starter/nvim` only.
+- **The project info lives in the settings tab, not in Vim startup.** The old
+  plugin-loaded welcome float and its `--cmd` injection were removed by operator
+  direction. The About card in the right-sidebar settings tab is always visible
+  and carries the project links, non-affiliation notice and license links.
 - **Config import is explicit and backed up.** Export excludes `.git`; import
   keeps a backup and preserves an existing `.git`. Dotfile repositories mirror
   the config root and need the user's git credentials. Imported config runs Lua.
 - **Settings use the guide gear, not a fifth guide entry.** A new
   `lazyvim-settings` tab kind and the gear inside the existing LazyVim | Lazygit
-  capsule open the right-sidebar settings page.
+  capsule open the right-sidebar settings page. Do not add a Vim-startup info
+  float back.
 - **`lazyvim_health` is a filtered diagnostic.** Run `:LazyHealth`, capture the
   health buffer, return core/warning/error summary and notable findings; never
   dump the full multi-thousand-line buffer by default. Core is the LazyVim

@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 import { create, x as extract } from 'tar'
 
 export const SETTINGS_FILE = 'dsh-lazyvim.json'
-export const DEFAULT_SETTINGS = Object.freeze({ welcome: true, dotfilesRepo: '', dotfilesBranch: 'main' })
+export const DEFAULT_SETTINGS = Object.freeze({ dotfilesRepo: '', dotfilesBranch: 'main' })
 const run = promisify(execFile)
 
 export function settingsPath(paths) {
@@ -31,7 +31,6 @@ export async function readSettings(paths) {
 function normalizeSettings(raw) {
   const source = raw !== null && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}
   return {
-    welcome: typeof source.welcome === 'boolean' ? source.welcome : DEFAULT_SETTINGS.welcome,
     dotfilesRepo: typeof source.dotfilesRepo === 'string' ? source.dotfilesRepo : DEFAULT_SETTINGS.dotfilesRepo,
     dotfilesBranch: typeof source.dotfilesBranch === 'string' && source.dotfilesBranch.length > 0 ? source.dotfilesBranch : DEFAULT_SETTINGS.dotfilesBranch,
   }
@@ -47,7 +46,6 @@ export async function writeSettings(paths, patch) {
     raw = {}
   }
   const merged = { ...raw }
-  if (patch.welcome !== undefined) merged.welcome = patch.welcome === true
   if (patch.dotfilesRepo !== undefined) {
     if (typeof patch.dotfilesRepo !== 'string' || patch.dotfilesRepo.length > 2048 || /[\0\r\n]/u.test(patch.dotfilesRepo)) throw new Error('invalid dotfiles repository')
     merged.dotfilesRepo = patch.dotfilesRepo.trim()

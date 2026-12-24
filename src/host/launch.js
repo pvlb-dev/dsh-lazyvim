@@ -17,17 +17,14 @@ export function shQuote(value) {
  *   socketPath: string,
  *   env: { configHome: string, dataHome: string, stateHome: string, cacheHome: string },
  *   installHint?: string,
- *   toolsPath?: string,
- *   welcomePath?: string
+ *   toolsPath?: string
  * }} options
  */
-export function buildLaunchCommand({ nvimPath, socketPath, env, installHint, toolsPath, welcomePath }) {
+export function buildLaunchCommand({ nvimPath, socketPath, env, installHint, toolsPath }) {
   const nvim = typeof nvimPath === 'string' ? nvimPath : ''
   const hint = typeof installHint === 'string' && installHint.length > 0
     ? installHint
     : 'Neovim 0.11.2 or newer was not found; the bundled Linux build is unavailable for this platform.'
-  const welcome = typeof welcomePath === 'string' && welcomePath.length > 0 ? welcomePath : ''
-  const welcomeCommand = 'lua local p = vim.env.DSH_LAZYVIM_WELCOME; if p and p ~= "" then pcall(dofile, p) end'
   const script = [
     'umask 077',
     'NVIM=$1',
@@ -43,12 +40,9 @@ export function buildLaunchCommand({ nvimPath, socketPath, env, installHint, too
     'export XDG_CACHE_HOME=$7',
     'if [ -n "$8" ]; then export PATH="$8:$PATH"; fi',
     'export NVIM_APPNAME=dsh-lazyvim',
-    ...(welcome.length > 0 ? ['export DSH_LAZYVIM_WELCOME="$9"'] : []),
     // The core terminal starts in the Session workspace. Passing `.` opens
     // that directory, so LazyVim's file explorer is visible from the start.
-    welcome.length > 0
-      ? 'exec "$NVIM" --listen "$SOCKET" --cmd ' + shQuote(welcomeCommand) + ' .'
-      : 'exec "$NVIM" --listen "$SOCKET" .',
+    'exec "$NVIM" --listen "$SOCKET" .',
   ].join('\n')
   const args = [
     nvim,
@@ -59,7 +53,6 @@ export function buildLaunchCommand({ nvimPath, socketPath, env, installHint, too
     env.stateHome,
     env.cacheHome,
     toolsPath ?? '',
-    welcome,
   ].map(shQuote).join(' ')
   return `exec sh -c ${shQuote(script)} dsh-lazyvim ${args}`
 }
