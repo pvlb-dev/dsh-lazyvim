@@ -1,5 +1,6 @@
 /** Shared LazyVim start reservation for the guide route and agent-driven reveal. */
 import { existsSync, lstatSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import { installHint, readiness, resolveBundledTools, resolveNvim } from './bundle.js'
 import { buildLaunchCommand } from './launch.js'
 import { editorPaths, ensurePrivateDir, sessionSocketPath } from './paths.js'
@@ -24,6 +25,7 @@ export function createStarter(options) {
   const env = options.env ?? process.env
   const paths = options.paths ?? editorPaths(env)
   const packageRoot = options.packageRoot
+  const welcomePath = join(packageRoot, 'starter', 'dsh-welcome.lua')
   const resolve = options.resolve ?? ((args) => resolveNvim({ packageRoot, env, ...args }))
   const seed = options.seed ?? seedProfile
   const live = options.live ?? isSocketLive
@@ -70,6 +72,7 @@ export function createStarter(options) {
           socketPath: socket,
           env: paths,
           toolsPath,
+          welcomePath,
           installHint: installHint() ?? 'Neovim 0.11.2 or newer was not found.',
         })
         record.body = {
@@ -97,6 +100,7 @@ export function createStarter(options) {
         socketPath: socket,
         env: paths,
         toolsPath,
+        welcomePath,
         installHint: installHint() ?? undefined,
       })
       record.body = {

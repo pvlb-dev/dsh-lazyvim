@@ -188,6 +188,30 @@ test('launch command quotes paths and passes the socket once', () => {
   }
 })
 
+test('launch command injects the welcome script and quotes its path', () => {
+  const root = mkdtempSync(join(tmpdir(), 'dsh-lazyvim welcome '))
+  try {
+    const fake = join(root, 'fake nvim')
+    writeFileSync(fake, '#!/bin/sh\nprintf "%s\\n" "$@"\nprintf "WELCOME=%s\\n" "$DSH_LAZYVIM_WELCOME"\n')
+    chmodSync(fake, 0o755)
+    const socket = join(root, 'a socket.sock')
+    const welcome = join(root, 'starter dir', 'dsh-welcome.lua')
+    const command = buildLaunchCommand({
+      nvimPath: fake,
+      socketPath: socket,
+      env: { configHome: join(root, 'config'), dataHome: join(root, 'data'), stateHome: join(root, 'state'), cacheHome: join(root, 'cache') },
+      welcomePath: welcome,
+    })
+    assert.match(command, /DSH_LAZYVIM_WELCOME/u)
+    const result = spawnSync('/bin/sh', ['-c', command], { encoding: 'utf8', timeout: 10_000 })
+    assert.equal(result.status, 0, result.stderr)
+    assert.match(result.stdout, /--listen\n.*a socket\.sock\n--cmd\nlua local p = vim\.env\.DSH_LAZYVIM_WELCOME;.*\n\.\n/isu)
+    assert.ok(result.stdout.includes(`WELCOME=${welcome}`), result.stdout)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 test('client plan validation rejects malformed Host replies', () => {
   assert.deepEqual(sanitizePlan({ state: 'ready', command: 'nc' }), { state: 'ready', command: 'nc', sessionId: undefined })
   assert.equal(sanitizePlan({ state: 'ready' }).state, 'error')
@@ -220,6 +244,9 @@ test('the starter reserves a reveal launch without double-starting and exposes i
     })
     const ready = await starter.launch('session-1', { terminalId: 'lazyvim-test' })
     assert.equal(ready.body.state, 'ready')
+    assert.ok(ready.body.command.includes(join(PACKAGE_ROOT, 'starter', 'dsh-welcome.lua')), ready.body.command)
+    assert.match(ready.body.command, /DSH_LAZYVIM_WELCOME/u)
+    assert.match(ready.body.command, /--cmd/u)
     assert.deepEqual(starter.pending('session-1', 'lazyvim-test').body, ready.body)
     assert.equal(starter.pending('session-1', 'another-terminal').body.state, 'idle')
     assert.equal((await starter.launch('session-1')).body.state, 'starting')

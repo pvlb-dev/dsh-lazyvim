@@ -3,12 +3,15 @@ import { de, en } from './locales.js'
 import { EditorSelectionControl } from './EditorSelectionControl.jsx'
 import { EditorTerminalOpener } from './EditorTerminalOpener.jsx'
 import { LazyLine } from './LazyLine.jsx'
+import { LazyVimSettings } from './LazySettings.jsx'
 import { LazyVimStarting } from './Starting.jsx'
 import { launchInTerminal } from './launcher.js'
 import { loadLaunchPlan } from './plan.js'
 
 const PLUGIN_ID = 'dsh-lazyvim'
 const TAB_KIND = 'lazyvim'
+const SETTINGS_ID = 'dsh-lazyvim-settings'
+const SETTINGS_KIND = 'lazyvim-settings'
 const LOCALE_NS = 'lazyvim'
 
 /** Services the Client half needs; the DSH manifest also orders their packages. */
@@ -40,6 +43,13 @@ export function apply(ctx) {
     // No guide entry: dsh-lazygit's entry is replaced with the lazy line, so
     // the Start guide stays at four entries and keeps its descriptions.
   }), 'dsh-lazyvim: tab type')
+
+  ctx.effect(() => ctx.sidebarRightTabs.register({
+    id: SETTINGS_ID,
+    kind: SETTINGS_KIND,
+    multiple: false,
+    title: () => t('settings'),
+  }), 'dsh-lazyvim: settings tab type')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.tab.guide.entry', () => ctx.slots.register({
     name: 'sidebar.right.tab.guide.entry',
@@ -102,6 +112,12 @@ export function apply(ctx) {
     order: 4,
     locale: LOCALE_NS,
   }, EditorSelectionControl)), 'dsh-lazyvim: editor selection link')
+
+  ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+    name: 'sidebar.right.pane.tab',
+    key: SETTINGS_ID,
+    locale: LOCALE_NS,
+  }, LazyVimSettings)), 'dsh-lazyvim: settings body')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab',

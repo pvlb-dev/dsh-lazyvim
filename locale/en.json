@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "LazyVim",
-    "description": "Open LazyVim in the existing DeepSeek Harness terminal, linked to the agent, with bundled Neovim and the LazyVim core.",
+    "description": "Open LazyVim in the existing DeepSeek Harness terminal, linked to the agent, with bundled Neovim and the LazyVim core, a welcome window and config backup through a settings tab.",
     "detail": "docs/DETAIL.md"
   }
 }

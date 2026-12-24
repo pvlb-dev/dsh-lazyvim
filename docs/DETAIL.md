@@ -43,3 +43,12 @@ tooling.
 
 The bundled profile needs dsh-lazygit installed and selected. See the README
 for the local install and first-run notes.
+
+
+## Welcome and settings
+
+On start LazyVim shows a small welcome window with the project links, the
+non-affiliation notice and a `show on startup` toggle. The gear in the LazyVim |
+Lazygit guide capsule opens the LazyVim settings tab: export/import the LazyVim
+config as `dsh-lazyvim-config.tar.gz` (with a backup kept) and back up or restore
+the config through an optional dotfiles repository.

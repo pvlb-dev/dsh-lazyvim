@@ -1,11 +1,13 @@
 /** Authenticated status and launch routes for the Web client. */
 import { createReadStream, existsSync, statSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { installHint, readiness, resolveNvim } from './bundle.js'
 import { getRequestRejection } from './fence.js'
 import { editorPaths, sessionSocketPath } from './paths.js'
 import { isSocketLive } from './rpc.js'
 import { seedProfile } from './seed.js'
+import { backupDotfiles, exportConfig, importConfig, readSettings, restoreDotfiles, writeSettings } from './settings.js'
 import { createStarter } from './starter.js'
 import { NO_EDITOR, readEditor } from './tools.js'
 
@@ -13,6 +15,11 @@ export const INFO_PATH = '/dsh-lazyvim/info'
 export const LAUNCH_PATH = '/dsh-lazyvim/launch'
 export const EDITOR_PATH = '/dsh-lazyvim/editor'
 export const SELECTION_PATH = '/dsh-lazyvim/selection'
+export const SETTINGS_PATH = '/dsh-lazyvim/settings'
+export const CONFIG_EXPORT_PATH = '/dsh-lazyvim/config/export'
+export const CONFIG_IMPORT_PATH = '/dsh-lazyvim/config/import'
+export const DOTFILES_BACKUP_PATH = '/dsh-lazyvim/dotfiles/backup'
+export const DOTFILES_RESTORE_PATH = '/dsh-lazyvim/dotfiles/restore'
 export const FONT_PATH = '/dsh-lazyvim/fonts/JetBrainsMonoNerdFont-Regular.ttf'
 export const FONT_FILE = 'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf'
 
@@ -21,6 +28,17 @@ function sendJson(res, status, body) {
   res.setHeader('content-type', 'application/json; charset=utf-8')
   res.setHeader('cache-control', 'no-store')
   res.end(JSON.stringify(body))
+}
+
+async function readRawBody(req, limit = 32 * 1024 * 1024) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > limit) throw new Error('request body is too large')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
 }
 
 async function readJsonBody(req, limit = 8192) {
@@ -188,6 +206,74 @@ export function createRoutes(options) {
         }
         return
       }
+      if (req.method === 'GET' && req.url?.split('?')[0] === SETTINGS_PATH) {
+        try {
+          sendJson(res, 200, await readSettings(paths))
+        } catch {
+          sendJson(res, 500, { error: 'settings-unavailable' })
+        }
+        return
+      }
+      if (req.method === 'POST' && req.url?.split('?')[0] === SETTINGS_PATH) {
+        let body
+        try {
+          body = await readJsonBody(req)
+        } catch {
+          sendJson(res, 400, { error: 'invalid-json' })
+          return
+        }
+        try {
+          sendJson(res, 200, await writeSettings(paths, body))
+        } catch (error) {
+          sendJson(res, 400, { error: 'invalid-settings', message: error instanceof Error ? error.message : 'invalid' })
+        }
+        return
+      }
+      if (req.method === 'GET' && req.url?.split('?')[0] === CONFIG_EXPORT_PATH) {
+        let archive
+        try {
+          archive = await exportConfig(paths)
+        } catch {
+          sendJson(res, 500, { error: 'export-failed' })
+          return
+        }
+        res.writeHead(200, {
+          'content-type': 'application/gzip',
+          'content-disposition': `attachment; filename="${archive.filename}"`,
+          'cache-control': 'no-store',
+          'x-content-type-options': 'nosniff',
+        })
+        const cleanup = () => { void rm(archive.directory, { recursive: true, force: true }) }
+        res.on('close', cleanup)
+        createReadStream(archive.file).on('error', () => res.destroy()).pipe(res)
+        return
+      }
+      if (req.method === 'POST' && req.url?.split('?')[0] === CONFIG_IMPORT_PATH) {
+        let body
+        try {
+          body = await readRawBody(req)
+        } catch {
+          sendJson(res, 413, { error: 'import-too-large' })
+          return
+        }
+        try {
+          const result = await importConfig(paths, body)
+          sendJson(res, 200, result)
+        } catch (error) {
+          sendJson(res, 400, { error: 'import-failed', message: error instanceof Error ? error.message : 'invalid archive' })
+        }
+        return
+      }
+      if (req.method === 'POST' && (req.url?.split('?')[0] === DOTFILES_BACKUP_PATH || req.url?.split('?')[0] === DOTFILES_RESTORE_PATH)) {
+        const backup = req.url.split('?')[0] === DOTFILES_BACKUP_PATH
+        try {
+          const result = backup ? await backupDotfiles(paths, env) : await restoreDotfiles(paths, env)
+          sendJson(res, 200, result)
+        } catch (error) {
+          sendJson(res, 400, { error: 'dotfiles-failed', message: error instanceof Error ? error.message : 'git failed' })
+        }
+        return
+      }
       if (req.method === 'POST' && req.url?.split('?')[0] === SELECTION_PATH) {
         let body
         try {
@@ -277,6 +363,20 @@ export function registerRoutes(scope, options) {
     auth: 'required',
     handler,
   }), 'dsh-lazyvim: selection route')
+  for (const [path, label] of [
+    [SETTINGS_PATH, 'settings'],
+    [CONFIG_EXPORT_PATH, 'config export'],
+    [CONFIG_IMPORT_PATH, 'config import'],
+    [DOTFILES_BACKUP_PATH, 'dotfiles backup'],
+    [DOTFILES_RESTORE_PATH, 'dotfiles restore'],
+  ]) {
+    scope.effect(() => scope.webServer.register({
+      kind: 'exact',
+      path,
+      auth: 'required',
+      handler,
+    }), `dsh-lazyvim: ${label} route`)
+  }
   scope.effect(() => scope.webServer.register({
     kind: 'exact',
     path: FONT_PATH,

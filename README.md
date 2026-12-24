@@ -106,6 +106,32 @@ Before a release, with LazyVim live for the Session, run `npm run health`; it
 uses the same filtered report as the agent tool and exits non-zero unless the
 core LazyVim health section and required readiness are green.
 
+## Welcome and settings
+
+LazyVim opens with a small welcome window once per start. It explains what this
+bundle is, links to LazyVim, Neovim and this project, says clearly that this is
+not the LazyVim/Neovim project, and links the licenses. Press `t` to toggle
+"show on startup"; the preference lives in `~/.config/dsh-lazyvim/dsh-lazyvim.json`.
+`:DshLazyVimWelcome` opens it again. The file is not seeded over an existing
+profile; the welcome itself is loaded by the plugin, so old profiles see it too.
+
+The gear at the end of the LazyVim | Lazygit guide card opens **LazyVim
+settings** in the right sidebar. There you can:
+
+- toggle the welcome on startup;
+- **Export config** as `dsh-lazyvim-config.tar.gz` (the config folder without
+  `.git`) or **Import config** from such an archive; an import keeps a backup
+  under `~/.local/share/dsh-lazyvim/backups/` and preserves the existing `.git`,
+  and takes effect after restarting LazyVim;
+- configure a **dotfiles repository** (URL and branch) and use **Back up** /
+  **Restore**. The repository root mirrors the LazyVim config folder; backup
+  commits and pushes, restore keeps a backup first. Git authentication is the
+  user's normal git/SSH setup.
+
+Importing a config runs its Lua on the next LazyVim start. Only import archives
+and repositories you trust. The archive excludes plugin data; the dotfile repo
+is separate from the config's own `.git`.
+
 The agent has these tools in the Session's own editor:
 
 - `vim_read` — active file, cursor, visual selection and bounded LSP
