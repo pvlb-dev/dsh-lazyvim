@@ -14,8 +14,6 @@
   start two editors.
 - Clear a lingering `vim_notify` floating preview when `vim_show` opens the
   real file; a non-focusable overlay could otherwise swallow pointer input.
-- Move **Attach editor selection** from the composer to the LazyVim terminal
-  tab's actions menu.
 - Add the LazyVim settings tab (gear in the guide capsule): config
   export/import with backup, a dotfiles repository backup/restore, and an
   always-visible About section with project/attribution/license information.
