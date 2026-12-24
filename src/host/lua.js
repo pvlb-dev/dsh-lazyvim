@@ -371,3 +371,13 @@ return vim.json.encode({
   loaded = loaded,
 })
 `
+
+
+export const EXEC_LUA = String.raw`
+local command = ...
+local ok, result = pcall(vim.api.nvim_exec2, command, { output = true })
+if not ok then
+  return vim.json.encode({ ok = false, error = tostring(result), output = "" })
+end
+return vim.json.encode({ ok = true, output = result.output or "" })
+`

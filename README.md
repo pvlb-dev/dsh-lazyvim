@@ -3,7 +3,7 @@
 Open **LazyVim** in DeepSeek Harness from the right sidebar's Start guide. The
 editor runs in the **existing core terminal** in the Session workspace; the
 agent is linked to the same live buffers through `vim_read`, `vim_notify`,
-`vim_show` and `vim_edit`.
+`vim_show`, `vim_edit`, `vim_exec` and `vim_keysend`.
 
 **Status:** `0.2.0` is the current release with the composer editor-selection
 link; `0.3.0` is in development with the renamed `vim_notify`/`vim_show` tools
@@ -115,10 +115,17 @@ The agent has these tools in the Session's own editor:
   when the Web client is open.
 - `vim_edit` — replace an inclusive line range in the target buffer, never
   saving to disk. The change is undoable in Neovim. Review and save it there.
+- `vim_exec` — run an Ex command in the live editor and return bounded output/
+  errors. It can save, quit, run a shell and open plugin UIs; use it only for
+  explicit user requests. It intentionally lifts the default never-save boundary.
+- `vim_keysend` — send actual keys (Neovim key notation) for UI-only flows
+  such as the LazyVim dashboard, Lazy, Mason and dialogs. Mappings and the
+  current mode apply; prefer `vim_exec` when an Ex equivalent exists.
 
-All tools are scoped to the calling Session and its workspace. A second Session
-cannot use this Session's editor. `vim_read`, `vim_notify` and `vim_edit` report a
-missing editor; `vim_show` can start one.
+All tools are scoped to the calling Session and its workspace; the Vim tools
+also accept the live LazyVim config root (`~/.config/dsh-lazyvim`). A second
+Session cannot use this Session's editor. `vim_read`, `vim_notify`, `vim_edit`,
+`vim_exec` and `vim_keysend` report a missing editor; `vim_show` can start one.
 
 While a LazyVim editor is live, the composer offers **Attach editor selection**.
 It asks the Host for the same Session socket's current visual selection and

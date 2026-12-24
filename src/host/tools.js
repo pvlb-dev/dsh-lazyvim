@@ -2,8 +2,8 @@
 import { existsSync, realpathSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { EDIT_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
-import { isSocketLive, nvimLua } from './rpc.js'
+import { EDIT_LUA, EXEC_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
+import { isSocketLive, nvimLua, nvimRequest } from './rpc.js'
 import { isInside, sessionSocketPath } from './paths.js'
 
 const OUTPUT = {
@@ -38,7 +38,7 @@ function requiredInt(value, name) {
  * Resolve an untrusted path, following an existing target and the real parent
  * for a not-yet-existing file. This rejects symlinks that escape the workspace.
  */
-export function resolveWorkspacePath(workspace, input, { mustExist = false } = {}) {
+export function resolveWorkspacePath(workspace, input, { mustExist = false, trustedRoots = [] } = {}) {
   if (typeof workspace !== 'string' || workspace.length === 0) throw new Error('Session workspace is unavailable')
   if (typeof input !== 'string' || input.length === 0) throw new Error('path must be a non-empty string')
   const root = realpathSync(workspace)
@@ -51,8 +51,19 @@ export function resolveWorkspacePath(workspace, input, { mustExist = false } = {
     canonical = join(parent, basename(candidate))
     if (mustExist) throw new Error(`not found: ${input}`)
   }
-  if (!isInside(root, canonical)) throw new Error('path is outside this Session workspace')
-  return { root, path: canonical }
+  const roots = [root]
+  for (const trusted of trustedRoots) {
+    if (typeof trusted !== 'string' || trusted.length === 0) continue
+    try {
+      const resolved = realpathSync(trusted)
+      if (resolved !== root && !roots.includes(resolved)) roots.push(resolved)
+    } catch {
+      // A missing trusted root simply grants nothing.
+    }
+  }
+  const matched = roots.find((candidateRoot) => isInside(candidateRoot, canonical))
+  if (matched === undefined) throw new Error('path is outside this Session workspace')
+  return { root: matched, path: canonical }
 }
 
 function withRelative(root, absolute) {
@@ -77,11 +88,11 @@ async function connect(socket, signal) {
 /**
  * @param {{ socket: string, workspace: string, signal?: AbortSignal }} options
  */
-export async function readEditor({ socket, workspace, signal }) {
+export async function readEditor({ socket, workspace, signal, trustedRoots = [] }) {
   await connect(socket, signal)
   const value = await nvimLua(socket, READ_LUA, [], { signal })
   if (typeof value?.path !== 'string' || value.path.length === 0) throw new Error('the active buffer has no file path')
-  const { root, path } = resolveWorkspacePath(workspace, value.path)
+  const { root, path } = resolveWorkspacePath(workspace, value.path, { trustedRoots })
   if (statSync(path).isDirectory()) throw new Error('the active buffer is a directory (file explorer); open a file first')
   return {
     path,
@@ -101,12 +112,12 @@ export async function readEditor({ socket, workspace, signal }) {
 /**
  * @param {{ socket: string, workspace: string, path: string, line?: number, end_line?: number, col?: number, signal?: AbortSignal }} options
  */
-export async function notifyEditor({ socket, workspace, path, line, end_line, col, signal }) {
+export async function notifyEditor({ socket, workspace, path, line, end_line, col, signal, trustedRoots = [] }) {
   const rangeStart = optionalInt(line, 'line') ?? 1
   const rangeEndInput = optionalInt(end_line, 'end_line')
   if (rangeEndInput !== undefined && rangeEndInput < rangeStart) throw new Error('end_line must not be before line')
   if (rangeEndInput !== undefined && rangeEndInput - rangeStart >= 400) throw new Error('preview range is limited to 400 lines')
-  const target = resolveWorkspacePath(workspace, path)
+  const target = resolveWorkspacePath(workspace, path, { trustedRoots })
   const start = rangeStart
   const end = rangeEndInput ?? null
   await connect(socket, signal)
@@ -117,12 +128,12 @@ export async function notifyEditor({ socket, workspace, path, line, end_line, co
 /**
  * @param {{ socket: string, workspace: string, path: string, line: number, end_line?: number, col?: number, signal?: AbortSignal }} options
  */
-export async function showEditor({ socket, workspace, path, line, end_line, col, signal }) {
+export async function showEditor({ socket, workspace, path, line, end_line, col, signal, trustedRoots = [] }) {
   const start = requiredInt(line, 'line')
   const rangeEndInput = optionalInt(end_line, 'end_line')
   if (rangeEndInput !== undefined && rangeEndInput < start) throw new Error('end_line must not be before line')
   if (rangeEndInput !== undefined && rangeEndInput - start >= 400) throw new Error('reveal range is limited to 400 lines')
-  const target = resolveWorkspacePath(workspace, path, { mustExist: true })
+  const target = resolveWorkspacePath(workspace, path, { mustExist: true, trustedRoots })
   if (statSync(target.path).isDirectory()) throw new Error('path is a directory')
   await connect(socket, signal)
   const result = await nvimLua(socket, SHOW_LUA, [
@@ -137,14 +148,14 @@ export async function showEditor({ socket, workspace, path, line, end_line, col,
 /**
  * @param {{ socket: string, workspace: string, path: string, start_line: number, end_line: number, lines: string[], signal?: AbortSignal }} options
  */
-export async function editEditor({ socket, workspace, path, start_line, end_line, lines, signal }) {
+export async function editEditor({ socket, workspace, path, start_line, end_line, lines, signal, trustedRoots = [] }) {
   if (typeof start_line !== 'number' || !Number.isInteger(start_line) || start_line < 1) throw new Error('start_line must be a positive integer')
   if (typeof end_line !== 'number' || !Number.isInteger(end_line) || end_line < start_line) throw new Error('end_line must be an integer not before start_line')
   if (!Array.isArray(lines) || lines.length > 1000 || !lines.every((line) => typeof line === 'string')) {
     throw new Error('lines must be an array of at most 1000 strings')
   }
   if (lines.some((line) => line.length > 100_000)) throw new Error('a replacement line is too long')
-  const target = resolveWorkspacePath(workspace, path)
+  const target = resolveWorkspacePath(workspace, path, { trustedRoots })
   if (existsSync(target.path) && statSync(target.path).isDirectory()) throw new Error('path is a directory')
   await connect(socket, signal)
   const result = await nvimLua(socket, EDIT_LUA, [target.path, start_line, end_line, lines], { signal })
@@ -156,6 +167,36 @@ export async function editEditor({ socket, workspace, path, start_line, end_line
     diff: diffFor(rel, start_line, result.removed ?? [], result.added ?? []),
     saved: false,
   }
+}
+
+/**
+ * @param {{ socket: string, command: string, signal?: AbortSignal }} options
+ */
+export async function execEditor({ socket, command, signal }) {
+  if (typeof command !== 'string' || command.trim() === '') throw new Error('command must be a non-empty string')
+  if (command.length > 100_000) throw new Error('command is too long')
+  await connect(socket, signal)
+  const value = await nvimLua(socket, EXEC_LUA, [command], { signal })
+  const output = typeof value?.output === 'string' ? value.output : ''
+  const error = typeof value?.error === 'string' ? value.error : ''
+  return {
+    ok: value?.ok === true,
+    command,
+    output: output.slice(0, 20_000),
+    truncated: output.length > 20_000,
+    ...(value?.ok === true ? {} : { error: (error || 'command failed').slice(0, 4_000) }),
+  }
+}
+
+/**
+ * @param {{ socket: string, keys: string, signal?: AbortSignal }} options
+ */
+export async function keysendEditor({ socket, keys, signal }) {
+  if (typeof keys !== 'string' || keys.length === 0) throw new Error('keys must be a non-empty string')
+  if (keys.length > 8_192) throw new Error('keys is too long')
+  await connect(socket, signal)
+  const bytes = await nvimRequest(socket, 'nvim_input', [keys], { signal })
+  return { keys, bytes: typeof bytes === 'number' ? bytes : null }
 }
 
 /**
@@ -174,6 +215,7 @@ export function registerTools(scope, { paths, starter }) {
     if (session === undefined) throw new Error('vim tools require an agent Session')
     return scope.workingDirectory.get(session)
   }
+  const trustedRoots = [paths.configDir]
 
   const startForShow = async (exec, socket) => {
     const session = exec.agent?.session
@@ -216,7 +258,7 @@ export function registerTools(scope, { paths, starter }) {
       output: OUTPUT,
       timeoutMs: 10_000,
       async execute(_args, exec) {
-        return await readEditor({ socket: socketFor(exec), workspace: workspaceFor(exec), signal: exec.signal })
+        return await readEditor({ socket: socketFor(exec), workspace: workspaceFor(exec), signal: exec.signal, trustedRoots })
       },
     },
     {
@@ -227,7 +269,7 @@ export function registerTools(scope, { paths, starter }) {
         additionalProperties: false,
         required: ['path'],
         properties: {
-          path: { type: 'string', description: 'Path inside the Session workspace, absolute or relative.' },
+          path: { type: 'string', description: 'Path inside the Session workspace or the live LazyVim config folder, absolute or relative.' },
           line: { type: 'integer', minimum: 1, description: 'First line to preview (default 1).' },
           end_line: { type: 'integer', minimum: 1, description: 'Last line to preview (default line + 79, at most 400 lines).' },
           col: { type: 'integer', minimum: 1, description: 'Column to note in the result; the preview itself is read-only.' },
@@ -244,6 +286,7 @@ export function registerTools(scope, { paths, starter }) {
           end_line: args?.end_line,
           col: args?.col,
           signal: exec.signal,
+          trustedRoots,
         })
       },
     },
@@ -255,7 +298,7 @@ export function registerTools(scope, { paths, starter }) {
         additionalProperties: false,
         required: ['path', 'line'],
         properties: {
-          path: { type: 'string', description: 'Path inside the Session workspace, absolute or relative.' },
+          path: { type: 'string', description: 'Path inside the Session workspace or the live LazyVim config folder, absolute or relative.' },
           line: { type: 'integer', minimum: 1, description: 'Line to focus (1-based).' },
           end_line: { type: 'integer', minimum: 1, description: 'Last line to mark (default line, at most 400 lines from line).' },
           col: { type: 'integer', minimum: 1, description: 'Column to focus (1-based, clamped to the line).' },
@@ -274,6 +317,7 @@ export function registerTools(scope, { paths, starter }) {
           end_line: args?.end_line,
           col: args?.col,
           signal: exec.signal,
+          trustedRoots,
         }
         try {
           return await showEditor(request)
@@ -285,6 +329,48 @@ export function registerTools(scope, { paths, starter }) {
       },
     },
     {
+      name: 'vim_exec',
+      description: 'Run an Ex command in the Session\'s live LazyVim editor and return bounded output. This is a real command tool: it can change buffers, save, quit, run a shell and open plugin UIs such as :Lazy, :Mason and :checkhealth. Use only when the user explicitly asks for that action; tell the user about writes and quits. It lifts the default never-save boundary. Use vim_keysend for UI-only flows and vim_exec only when an unambiguous Ex command exists.',
+      parameters: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['command'],
+        properties: {
+          command: { type: 'string', description: 'Ex command or multi-line Ex script to run.' },
+        },
+      },
+      output: OUTPUT,
+      timeoutMs: 60_000,
+      async execute(args, exec) {
+        return await execEditor({
+          socket: socketFor(exec),
+          command: requireString(args?.command, 'command', { max: 100_000 }),
+          signal: exec.signal,
+        })
+      },
+    },
+    {
+      name: 'vim_keysend',
+      description: 'Send actual keys to the Session\'s live LazyVim editor. Uses Neovim key notation and applies the current mode and mappings; this is for UI-only flows without an Ex equivalent such as the LazyVim dashboard, Lazy, Mason and dialogs. Prefer vim_exec for unambiguous Ex commands. Follow with vim_read to verify. Requires a live editor.',
+      parameters: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['keys'],
+        properties: {
+          keys: { type: 'string', description: 'Key sequence in Neovim notation, for example <Esc>:Lazy<CR> or <leader>c.' },
+        },
+      },
+      output: OUTPUT,
+      timeoutMs: 10_000,
+      async execute(args, exec) {
+        return await keysendEditor({
+          socket: socketFor(exec),
+          keys: requireString(args?.keys, 'keys', { max: 8_192 }),
+          signal: exec.signal,
+        })
+      },
+    },
+    {
       name: 'vim_edit',
       description: 'Replace an inclusive line range in a file in the Session\'s live LazyVim editor. The edit is applied to the buffer, undoable with Neovim\'s undo, and is not saved; the user must review and save. Returns a diff.',
       parameters: {
@@ -292,7 +378,7 @@ export function registerTools(scope, { paths, starter }) {
         additionalProperties: false,
         required: ['path', 'start_line', 'end_line', 'lines'],
         properties: {
-          path: { type: 'string', description: 'Path inside the Session workspace, absolute or relative.' },
+          path: { type: 'string', description: 'Path inside the Session workspace or the live LazyVim config folder, absolute or relative.' },
           start_line: { type: 'integer', minimum: 1, description: 'First line to replace, 1-based.' },
           end_line: { type: 'integer', minimum: 1, description: 'Last line to replace, inclusive.' },
           lines: { type: 'array', items: { type: 'string' }, description: 'Replacement lines. An empty array deletes the range.' },
@@ -309,6 +395,7 @@ export function registerTools(scope, { paths, starter }) {
           end_line: requiredInt(args?.end_line, 'end_line'),
           lines: args?.lines,
           signal: exec.signal,
+          trustedRoots,
         })
       },
     },
@@ -326,6 +413,9 @@ export function registerTools(scope, { paths, starter }) {
       'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
       'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens that file in a new tab in the real editor (leaving the current tab untouched), moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
       'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',
+      'vim_exec runs an Ex command in the live editor and returns bounded output. It can save, quit, run shell commands and open plugin UIs; use it only when the user explicitly asked for that action, and tell the user about writes or quits. It lifts the normal never-save guarantee.',
+      'vim_keysend sends real keys for UI-only flows such as the LazyVim dashboard, Lazy, Mason and dialogs; mappings and the current mode apply. Prefer vim_exec when an unambiguous Ex command exists, and follow with vim_read to verify.',
+      'vim_read, vim_notify, vim_show and vim_edit may also read or edit the live config root (~/.config/dsh-lazyvim) outside the Session workspace; the starter in the repo remains the template for new profiles.',
       'These tools are scoped to this Session and its workspace; a second Session must not reach this editor.',
     ].join(' '),
   }), 'dsh-lazyvim: editor prompt')

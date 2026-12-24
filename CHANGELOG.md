@@ -16,6 +16,10 @@
   real file; a non-focusable overlay could otherwise swallow pointer input.
 - `vim_show` now always opens the target in a new tab, so a reveal never
   displaces the user's current tab or unsaved editing context.
+- Add `vim_exec` (bounded Ex command output/errors; can save/quit/shell) and
+  `vim_keysend` (actual key input for LazyVim/Lazy/Mason UI flows).
+- Allow `vim_read`, `vim_notify`, `vim_show` and `vim_edit` to use the live
+  `~/.config/dsh-lazyvim` profile root as well as the Session workspace.
 - Bundle pinned, checksummed `fzf` 0.76.0, `fd` 10.5.2 and `rust-analyzer`
   2026-12-21 for Linux x64/arm64; put them on the editor's PATH. Add the LazyVim
   Rust extra with pinned `crates.nvim`/`rustaceanvim` plugins.

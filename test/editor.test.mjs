@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import test from 'node:test'
 import { resolveBundledNvim } from '../src/host/bundle.js'
 import { isSocketLive, nvimRequest } from '../src/host/rpc.js'
-import { editEditor, notifyEditor, readEditor, showEditor } from '../src/host/tools.js'
+import { editEditor, execEditor, keysendEditor, notifyEditor, readEditor, showEditor } from '../src/host/tools.js'
 
 const nvim = resolveBundledNvim({ packageRoot: new URL('../', import.meta.url).pathname, platform: 'linux', arch: 'x64' })
 
@@ -28,6 +28,8 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
   const file = join(workspace, 'sample.lua')
   const other = join(workspace, 'other.lua')
   const outside = join(root, 'outside.lua')
+  const configDir = join(root, 'config')
+  const configFile = join(configDir, 'options.lua')
   const env = {
     ...process.env,
     HOME: join(root, 'home'),
@@ -40,6 +42,8 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
   writeFileSync(file, 'one\ntwo\nthree\nfour\n')
   writeFileSync(other, 'alpha\nbeta\n')
   writeFileSync(outside, 'secret\n')
+  mkdirSync(configDir, { recursive: true })
+  writeFileSync(configFile, 'return {}\n')
   const child = spawn(nvim.path, ['--headless', '--listen', socket, '-u', 'NONE', '-i', 'NONE', '-n', file], {
     env,
     stdio: 'ignore',
@@ -121,6 +125,27 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
 
     await assert.rejects(() => showEditor({ socket, workspace, path: outside, line: 1 }), /outside this Session workspace/u)
     await assert.rejects(() => showEditor({ socket, workspace, path: join(workspace, 'missing.lua'), line: 1 }), /not found/u)
+
+    const exec = await execEditor({ socket, command: "echo 'EXEC_OK'" })
+    assert.equal(exec.ok, true)
+    assert.match(exec.output, /EXEC_OK/u)
+    const execError = await execEditor({ socket, command: 'NoSuchCommand' })
+    assert.equal(execError.ok, false)
+    assert.match(execError.error, /E492|not an editor command/u)
+
+    const keys = await keysendEditor({ socket, keys: ':lua vim.g.dsh_keysend = 1<CR>' })
+    assert.ok(keys.bytes > 0)
+    await delay(200)
+    assert.equal(await nvimRequest(socket, 'nvim_exec_lua', ['return vim.g.dsh_keysend == 1', []]), true)
+
+    await nvimRequest(socket, 'nvim_command', [`edit ${configFile}`])
+    const configRead = await readEditor({ socket, workspace, trustedRoots: [configDir] })
+    assert.equal(configRead.path, configFile)
+    assert.equal(configRead.relative_path, 'options.lua')
+    await assert.rejects(() => readEditor({ socket, workspace }), /outside this Session workspace/u)
+    const configShown = await showEditor({ socket, workspace, path: configFile, line: 1, trustedRoots: [configDir] })
+    assert.equal(configShown.opened, true)
+    assert.equal(configShown.relative_path, 'options.lua')
   } finally {
     child.kill('SIGTERM')
     await delay(100)

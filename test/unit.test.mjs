@@ -159,6 +159,9 @@ test('workspace paths reject a symlink escape', () => {
     assert.equal(resolveWorkspacePath(root, 'inside.txt').path, join(root, 'inside.txt'))
     assert.throws(() => resolveWorkspacePath(root, 'escape.txt'), /outside this Session workspace/u)
     assert.throws(() => resolveWorkspacePath(root, join(outside, 'outside.txt')), /outside this Session workspace/u)
+    const trusted = resolveWorkspacePath(root, join(outside, 'outside.txt'), { trustedRoots: [outside] })
+    assert.equal(trusted.root, outside)
+    assert.equal(trusted.path, join(outside, 'outside.txt'))
   } finally {
     rmSync(root, { recursive: true, force: true })
     rmSync(outside, { recursive: true, force: true })

@@ -105,7 +105,7 @@ export function createRoutes(options) {
     }
     const socket = sessionSocketPath(sessionId, paths)
     try {
-      const editor = await read({ socket, workspace })
+      const editor = await read({ socket, workspace, trustedRoots: [paths.configDir] })
       const found = editor.selection
       if (found === null || typeof found !== 'object' || typeof found.text !== 'string' || found.text.trim() === '') {
         return { status: 409, body: { error: 'no-selection' } }

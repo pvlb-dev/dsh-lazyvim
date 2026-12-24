@@ -3,7 +3,7 @@
 | field | value |
 |---|---|
 | project | dsh-lazyvim |
-| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_notify`, `vim_show` and `vim_edit` operate on the same live buffers |
+| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and `vim_keysend` operate on the same live buffers |
 | org / repo | `dsh-plugins/dsh-lazyvim` |
 | origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
@@ -17,7 +17,7 @@ rules, the trigger table and the traps that bite first.
 `dsh-lazyvim` is a DSH Web bundle that opens Neovim with LazyVim from the right
 sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
-provides `vim_read`, `vim_notify`, `vim_show` and `vim_edit`.
+provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and `vim_keysend`.
 
 The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
@@ -138,6 +138,14 @@ Add a row the first time a task makes you read a file twice.
   profiles; merge them into an existing profile by hand.
 - **`vim_notify` is read-only.** It must preserve the active buffer, cursor,
   visual selection and unsaved state; keep the real-Neovim tests.
+- **`vim_exec` is a real command tool.** Ex commands can save, quit, run a shell
+  and open plugin UIs. Use it only for explicit user requests and tell the user
+  about writes/quits; it lifts the default never-save guarantee.
+- **`vim_keysend` sends real keys.** It is for UI-only flows; mappings and mode
+  apply. Prefer `vim_exec` when an unambiguous Ex command exists.
+- **The live config root is trusted.** `~/.config/dsh-lazyvim` is accepted by
+  the Vim tools in addition to the Session workspace; the repo starter remains
+  the template for new profiles and seeding never overwrites.
 - **`vim_show` is intentionally intrusive.** It opens the real buffer in a new
   tab (preserving the current tab/window/editing context), moves the cursor and
   marks the range, but never edits text. Without a live
