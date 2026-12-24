@@ -102,6 +102,10 @@ filetype style is turned off. These are defaults in the packaged starter. An
 existing profile keeps its own options file, so merge the settings if it was
 seeded before they changed.
 
+Before a release, with LazyVim live for the Session, run `npm run health`; it
+uses the same filtered report as the agent tool and exits non-zero unless the
+core LazyVim health section and required readiness are green.
+
 The agent has these tools in the Session's own editor:
 
 - `vim_read` — active file, cursor, visual selection and bounded LSP

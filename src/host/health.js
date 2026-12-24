@@ -45,6 +45,12 @@ async.run = function(name, fn, ...)
 end
 
 local ok_cmd, cmd_err = pcall(vim.cmd, 'LazyHealth')
+if not ok_cmd then
+  ok_cmd, cmd_err = pcall(function()
+    vim.cmd('Lazy! load all')
+    vim.cmd('checkhealth')
+  end)
+end
 local deadline = vim.uv.now() + 120000
 while ok_cmd and not check_done and vim.uv.now() < deadline do vim.wait(200) end
 async.run = original_run
@@ -126,11 +132,13 @@ export function parseHealth(lines) {
 }
 
 const NOISE = /(?:unknown filetype|overlaps with|overlaps |setup \{|no deprecated|up to date)/iu
+const INFRA_SECTIONS = new Set(['vim.health', 'vim.pack', 'vim.provider', 'snacks', 'render-markdown', 'lazy'])
 const ACTIONABLE = /(?:not (?:installed|found|available|supported|executable|downloaded|built|in \$PATH)|missing|unavailable|failed|could not|no .*found|no usable|must be in \$PATH|not in \$PATH|none of the tools|tool not found|absent|requires|conflict)/iu
 
 /** Return non-OK findings that are errors or look actionable, without known noise. */
 export function notableFindings(findings) {
   return findings.filter((finding) => finding.level === 'warning' || finding.level === 'error')
+    .filter((finding) => !INFRA_SECTIONS.has(finding.section))
     .filter((finding) => finding.level === 'error' || (ACTIONABLE.test(finding.message) && !NOISE.test(finding.message)))
 }
 

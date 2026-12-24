@@ -60,7 +60,8 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
     "verify:package": "node scripts/check-package.mjs",
-    "check": "npm run build && node --check lib/index.js && node --check lib/client.js && npm test && npm run verify:package"
+    "check": "npm run build && node --check lib/index.js && node --check lib/client.js && npm test && npm run verify:package",
+    "health": "node scripts/health-gate.mjs"
   },
   "dsh": {
     "bundle": {

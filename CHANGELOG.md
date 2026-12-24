@@ -22,6 +22,8 @@
   `~/.config/dsh-lazyvim` profile root as well as the Session workspace.
 - Add `lazyvim_health`: runs LazyHealth, filters the health buffer to core
   pass/fail, warning/error totals, non-OK sections and notable findings.
+- Add `npm run health` release gate: the same filtered report against the live
+  Session profile, failing unless core LazyVim health and required readiness pass.
 - Bundle pinned, checksummed `fzf` 0.76.0, `fd` 10.5.2 and `rust-analyzer`
   2026-12-21 for Linux x64/arm64; put them on the editor's PATH. Add the LazyVim
   Rust extra with pinned `crates.nvim`/`rustaceanvim` plugins.

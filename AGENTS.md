@@ -3,7 +3,7 @@
 | field | value |
 |---|---|
 | project | dsh-lazyvim |
-| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and `vim_keysend` operate on the same live buffers |
+| purpose | LazyVim in the DSH Web core terminal, linked to the agent's Session; working means the Start guide opens it and `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`, `vim_keysend` and `lazyvim_health` operate on the same live buffers |
 | org / repo | `dsh-plugins/dsh-lazyvim` |
 | origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
@@ -185,6 +185,7 @@ npm ci
 npm run build
 npm test
 npm run check
+npm run health   # live Session profile; release gate
 ```
 
 Install the local checkout through the DSH plugin manager and select both

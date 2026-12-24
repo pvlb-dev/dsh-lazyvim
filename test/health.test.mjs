@@ -15,14 +15,17 @@ const sample = [
   '- ⚠️ WARNING rust-analyzer: not found',
   "- ⚠️ WARNING Unknown filetype 'yaml'",
   '==============================================================================',
+  'rustaceanvim: 1 ❌',
+  '- ❌ ERROR rust-analyzer: not found',
+  '==============================================================================',
   'which-key: 1 ⚠️',
   '- ⚠️ WARNING Mappings overlap with another mapping',
 ]
 
 test('health parser summarises sections and filters notable findings', () => {
   const parsed = parseHealth(sample)
-  assert.equal(parsed.sections.length, 4)
-  assert.deepEqual(parsed.counts, { ok: 2, warning: 3, error: 1, info: 0 })
+  assert.equal(parsed.sections.length, 5)
+  assert.deepEqual(parsed.counts, { ok: 2, warning: 3, error: 2, info: 0 })
   const lazy = parsed.sections.find((section) => section.name === 'lazyvim')
   assert.equal(lazy.error, 0)
   assert.equal(lazy.warning, 0)
@@ -30,5 +33,6 @@ test('health parser summarises sections and filters notable findings', () => {
   assert.ok(notable.some((finding) => finding.message.includes('rust-analyzer')))
   assert.ok(!notable.some((finding) => finding.message.includes('Unknown filetype')))
   assert.ok(!notable.some((finding) => finding.message.includes('overlap')))
-  assert.ok(notable.some((finding) => finding.level === 'error'))
+  assert.ok(notable.some((finding) => finding.section === 'rustaceanvim' && finding.level === 'error'))
+  assert.ok(!notable.some((finding) => finding.section === 'vim.health'))
 })
