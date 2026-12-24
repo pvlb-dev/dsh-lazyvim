@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { Writable } from 'node:stream'
 import test from 'node:test'
 import { parseNvimVersion, buildLaunchCommand, versionAtLeast } from '../src/host/launch.js'
-import { resolveBundledNvim } from '../src/host/bundle.js'
+import { readiness, resolveBundledNvim, resolveBundledTools } from '../src/host/bundle.js'
 import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
@@ -238,6 +238,22 @@ test('loadLaunchPlan forwards an optional terminal id', async () => {
   })
   assert.deepEqual(JSON.parse(request.init.body), { sessionId: 'abc', terminalId: 'lazyvim-test' })
   assert.equal(reply.plan.state, 'ready')
+})
+
+test('the bundled tools verify and appear in readiness', () => {
+  const tools = resolveBundledTools({ packageRoot: PACKAGE_ROOT, platform: 'linux', arch: 'x64' })
+  assert.equal(tools.tools.fzf.available, true)
+  assert.equal(tools.tools.fzf.version, '0.76.0')
+  assert.equal(tools.tools.fd.available, true)
+  assert.equal(tools.tools.fd.version, '10.5.2')
+  assert.equal(tools.tools['rust-analyzer'].available, true)
+  assert.equal(tools.tools['rust-analyzer'].version, '2026-12-21')
+  const report = readiness({ packageRoot: PACKAGE_ROOT, platform: 'linux', arch: 'x64' })
+  const byId = Object.fromEntries(report.checks.map(check => [check.id, check]))
+  assert.equal(byId.fzf.source, 'bundled')
+  assert.equal(byId.fd.source, 'bundled')
+  assert.equal(byId['rust-analyzer'].source, 'bundled')
+  assert.equal(report.tools.fzf.available, true)
 })
 
 test('loadLaunchPlan posts the Session id and sanitizes the reply', async () => {

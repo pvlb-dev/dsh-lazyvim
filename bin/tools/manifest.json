@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "name": "tools",
+  "tools": {
+    "fzf": {
+      "version": "0.76.0",
+      "binary": "fzf",
+      "license": "MIT",
+      "assets": {
+        "linux-x64": {
+          "binarySha256": "830645a0ca3a0fe445f3dd2aa9661be1e68e7e213622ba24d41915c52716978b",
+          "binarySize": 5689504
+        },
+        "linux-arm64": {
+          "binarySha256": "21d24f5f72d3057c90c3b76e0e98737ba46961b57df61870881b8189dce42eb9",
+          "binarySize": 5374112
+        }
+      }
+    },
+    "fd": {
+      "version": "10.5.2",
+      "binary": "fd",
+      "license": "MIT OR Apache-2.0",
+      "assets": {
+        "linux-x64": {
+          "binarySha256": "bd664fa3c5c4919234adf2b489c4b7ec47282e8e926c012e3f67112cf9f8c182",
+          "binarySize": 4237440
+        },
+        "linux-arm64": {
+          "binarySha256": "3f27a82f32ccbaef516abca257bc026ea5011ff4f25e2c20a31318be5e0f0dd7",
+          "binarySize": 3519888
+        }
+      }
+    },
+    "rust-analyzer": {
+      "version": "2026-12-21",
+      "binary": "rust-analyzer",
+      "license": "MIT OR Apache-2.0",
+      "assets": {
+        "linux-x64": {
+          "binarySha256": "f6fdb31fc36e77973b4e4a071202d84bd25a47caefd83dc7ebca3695da06221b",
+          "binarySize": 44687184
+        },
+        "linux-arm64": {
+          "binarySha256": "fa1bd68ca4b07e925757a1002a0e9291aeb28ab3b40a8a57759a917ac5933d75",
+          "binarySize": 43576824
+        }
+      }
+    }
+  }
+}

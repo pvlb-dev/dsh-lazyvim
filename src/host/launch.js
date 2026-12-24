@@ -16,10 +16,11 @@ export function shQuote(value) {
  *   nvimPath?: string | null,
  *   socketPath: string,
  *   env: { configHome: string, dataHome: string, stateHome: string, cacheHome: string },
- *   installHint?: string
+ *   installHint?: string,
+ *   toolsPath?: string
  * }} options
  */
-export function buildLaunchCommand({ nvimPath, socketPath, env, installHint }) {
+export function buildLaunchCommand({ nvimPath, socketPath, env, installHint, toolsPath }) {
   const nvim = typeof nvimPath === 'string' ? nvimPath : ''
   const hint = typeof installHint === 'string' && installHint.length > 0
     ? installHint
@@ -37,6 +38,7 @@ export function buildLaunchCommand({ nvimPath, socketPath, env, installHint }) {
     'export XDG_DATA_HOME=$5',
     'export XDG_STATE_HOME=$6',
     'export XDG_CACHE_HOME=$7',
+    'if [ -n "$8" ]; then export PATH="$8:$PATH"; fi',
     'export NVIM_APPNAME=dsh-lazyvim',
     // The core terminal starts in the Session workspace. Passing `.` opens
     // that directory, so LazyVim's file explorer is visible from the start.
@@ -50,6 +52,7 @@ export function buildLaunchCommand({ nvimPath, socketPath, env, installHint }) {
     env.dataHome,
     env.stateHome,
     env.cacheHome,
+    toolsPath ?? '',
   ].map(shQuote).join(' ')
   return `exec sh -c ${shQuote(script)} dsh-lazyvim ${args}`
 }

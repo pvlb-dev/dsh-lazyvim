@@ -22,8 +22,9 @@ provides `vim_read`, `vim_notify`, `vim_show` and `vim_edit`.
 The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
 capsule; it does not add a fifth guide entry or activate another bundle's row.
-`dsh-lazygit` remains usable alone. Neovim (Linux x64/arm64), the LazyVim core
-and the declared extra plugins are bundled and pinned. Optional language tools
+`dsh-lazygit` remains usable alone. Neovim (Linux x64/arm64), fzf, fd,
+rust-analyzer, the LazyVim core and the declared extra plugins are bundled and
+pinned. rustc/cargo and a C compiler stay host prerequisites. Optional language tools
 are shown through LazyVim's own health; the first open must not send the user
 to a terminal for a package scavenger hunt. See `AGENTS.d/architecture.md`.
 

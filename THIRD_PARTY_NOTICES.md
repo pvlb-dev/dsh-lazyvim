@@ -17,6 +17,24 @@ The default configuration under `starter/nvim/` is derived from the LazyVim
 starter. LazyVim is Apache-2.0; its licence is in
 [`LICENSES/lazyvim-Apache-2.0.txt`](LICENSES/lazyvim-Apache-2.0.txt).
 
+## fzf 0.76.0
+
+`bin/tools/fzf/0.76.0/` carries the upstream Linux x64/arm64 builds. fzf is
+MIT-licensed; see [`LICENSES/fzf-MIT.txt`](LICENSES/fzf-MIT.txt).
+
+## fd 10.5.2
+
+`bin/tools/fd/10.5.2/` carries the upstream musl Linux x64/arm64 builds. fd is
+MIT or Apache-2.0; see [`LICENSES/fd-MIT.txt`](LICENSES/fd-MIT.txt) and
+[`LICENSES/fd-Apache-2.0.txt`](LICENSES/fd-Apache-2.0.txt).
+
+## rust-analyzer 2026-12-21
+
+`bin/tools/rust-analyzer/2026-12-21/` carries the upstream GNU Linux
+x64/arm64 server binaries. rust-analyzer is MIT or Apache-2.0; see
+[`LICENSES/rust-analyzer-MIT.txt`](LICENSES/rust-analyzer-MIT.txt) and
+[`LICENSES/rust-analyzer-Apache-2.0.txt`](LICENSES/rust-analyzer-Apache-2.0.txt).
+
 ## JetBrainsMono Nerd Font 3.5.1
 
 The TTF file in `assets/fonts/` is the Regular face of the
@@ -34,7 +52,7 @@ extras declared in `starter/nvim/lazyvim.json`. Each plugin is extracted to
 `lazy/<name>/` and retains its own upstream LICENSE, LICENCE or COPYING file in
 that directory. The set is:
 
-- `LazyVim`, `lazy.nvim`
+- `LazyVim`, `lazy.nvim`, `crates.nvim`, `rustaceanvim`
 - `SchemaStore.nvim`, `blink.cmp`, `bufferline.nvim`, `catppuccin`, `conform.nvim`, `flash.nvim`, `friendly-snippets`, `gitsigns.nvim`, `grug-far.nvim`, `lazydev.nvim`, `lualine.nvim`
 - `markdown-preview.nvim`, `render-markdown.nvim`
 - `mason.nvim`, `mason-lspconfig.nvim`, `mason-nvim-dap.nvim`

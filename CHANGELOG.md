@@ -14,6 +14,11 @@
   start two editors.
 - Clear a lingering `vim_notify` floating preview when `vim_show` opens the
   real file; a non-focusable overlay could otherwise swallow pointer input.
+- Bundle pinned, checksummed `fzf` 0.76.0, `fd` 10.5.2 and `rust-analyzer`
+  2026-12-21 for Linux x64/arm64; put them on the editor's PATH. Add the LazyVim
+  Rust extra with pinned `crates.nvim`/`rustaceanvim` plugins.
+- Keep `rustc`/`cargo`, `cc`, Git, ripgrep and curl as system prerequisites;
+  readiness reports bundled tools separately from system compilers.
 
 ## 0.2.0 — 2026-12-23
 

@@ -12,6 +12,7 @@ import { list } from 'tar'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(join(root, 'bin', 'nvim', 'manifest.json'), 'utf8'))
+const toolsManifest = JSON.parse(readFileSync(join(root, 'bin', 'tools', 'manifest.json'), 'utf8'))
 const cache = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-npm-cache-'))
 
 try {
@@ -36,6 +37,9 @@ try {
     'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf',
     'LICENSES/jetbrains-mono-OFL.txt', 'LICENSES/nerd-fonts-OFL.txt',
     'bin/nvim/manifest.json', 'bin/nvim/0.13.0/linux-x64/bin/nvim', 'bin/nvim/0.13.0/linux-arm64/bin/nvim',
+    'bin/tools/manifest.json', 'bin/tools/fzf/0.76.0/linux-x64/fzf', 'bin/tools/fzf/0.76.0/linux-arm64/fzf',
+    'bin/tools/fd/10.5.2/linux-x64/fd', 'bin/tools/fd/10.5.2/linux-arm64/fd',
+    'bin/tools/rust-analyzer/2026-12-21/linux-x64/rust-analyzer', 'bin/tools/rust-analyzer/2026-12-21/linux-arm64/rust-analyzer',
     'starter/lazy-core.tar.gz', 'starter/nvim/init.lua', 'starter/nvim/lazyvim.json',
     'starter/nvim/lazy-lock.json', 'starter/nvim/lua/plugins/local.lua',
   ]) {
@@ -44,6 +48,20 @@ try {
   for (const path of files.keys()) {
     assert.ok(!path.startsWith('AGENTS.d/'), 'private knowledge leaked into the package')
     assert.ok(!path.startsWith('node_modules/'), 'node_modules leaked into the package')
+  }
+
+  for (const [name, entry] of Object.entries(toolsManifest.tools)) {
+    for (const [key, expectedMachine] of Object.entries({ 'linux-x64': 62, 'linux-arm64': 183 })) {
+      const asset = entry.assets?.[key]
+      assert.ok(asset, `missing tool asset ${name}/${key}`)
+      const path = `bin/tools/${name}/${entry.version}/${key}/${entry.binary}`
+      const packedFile = files.get(path)
+      assert.ok(packedFile, `missing bundled tool ${path}`)
+      assert.equal(packedFile.mode & 0o111, 0o111, `${path} lost its executable bit`)
+      const binary = readFileSync(join(root, path))
+      assert.equal(binary.readUInt16LE(18), expectedMachine, `${path} has the wrong ELF machine`)
+      assert.equal(createHash('sha256').update(binary).digest('hex'), asset.binarySha256, `${path} checksum differs`)
+    }
   }
 
   for (const [key, expectedMachine] of Object.entries({ 'linux-x64': 62, 'linux-arm64': 183 })) {

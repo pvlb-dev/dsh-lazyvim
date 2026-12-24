@@ -30,9 +30,14 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
   JetBrainsMono Nerd Font and sets DSH's terminal font to it by default. DSH's
   terminal font is a global setting; a profile that explicitly chose another
   font keeps its choice.
+- Bundled on Linux x64/arm64: `fzf` 0.76.0, `fd` 10.5.2 and the
+  `rust-analyzer` 2026-12-21 language server. The Rust extra is enabled by
+  default; it still uses your system `rustc`/`cargo`.
 - For the full language experience: Git and, depending on LazyVim's own
-  checks, a C compiler for Treesitter. LazyVim and its `:checkhealth` show what
-  is optional or missing; the editor is usable without them.
+  checks, a C compiler for Treesitter and a Rust compiler/cargo for building
+  Rust. LazyVim and its `:checkhealth` show what is optional or missing; the
+  editor is usable without them. The package does not bundle compilers or
+  full toolchains.
 
 ## Install
 
@@ -64,16 +69,20 @@ cd ~/Projects/dsh-lazyvim && npm ci && npm run build
 ```
 
 The package pins Neovim 0.13.0 for Linux x64/arm64 and carries a preinstalled
-LazyVim core and extras plugin set. On first LazyVim use the Host seeds the
-isolated profile at `~/.config/dsh-lazyvim` (and plugin data at
+LazyVim core and extras plugin set, plus fzf, fd and rust-analyzer binaries. On
+first LazyVim use the Host seeds the isolated profile at
+`~/.config/dsh-lazyvim` (and plugin data at
 `~/.local/share/dsh-lazyvim/lazy`) and never touches `~/.config/nvim`.
+Existing profiles are not overwritten: enable the Rust extra via LazyExtras
+(`x`) or merge the new starter if you want it in an older profile.
 
 Language extras are declared in the normal LazyVim file
-`lazyvim.json`: TypeScript/JavaScript, JSON, YAML, Markdown, Python, Docker,
-TOML, debugger core, Prettier and ESLint. The declared extra plugins are already
-in the package. Language servers and tools they need may install on demand
-through Mason. The core editor itself does not send you to a terminal to
-install Neovim.
+`lazyvim.json`: TypeScript/JavaScript, JSON, YAML, Markdown, Python, Rust,
+Docker, TOML, debugger core, Prettier and ESLint. The declared extra plugins are
+already in the package (including `crates.nvim` and `rustaceanvim`), and the
+Rust language server is bundled. Other language servers and tools they need may
+install on demand through Mason. The core editor itself does not send you to a
+terminal to install Neovim.
 
 ## Use
 

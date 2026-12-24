@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { MIN_NVIM_VERSION, parseNvimVersion, versionAtLeast } from './launch.js'
 
 export const NVIM_MANIFEST = 'bin/nvim/manifest.json'
+export const TOOLS_MANIFEST = 'bin/tools/manifest.json'
 
 function platformKey(platform, arch) {
   if (platform === 'linux' && arch === 'x64') return 'linux-x64'
@@ -60,6 +61,53 @@ export function resolveBundledNvim({ packageRoot, platform = process.platform, a
     return { available: false, platform, arch, version, reason: 'checksum-mismatch' }
   }
   return { available: true, platform, arch, version, path: binary, root }
+}
+
+/**
+ * Verify the pinned helper binaries (fzf, fd, rust-analyzer) for this platform.
+ * The whole set is optional for the core editor; missing or mismatched tools
+ * are reported rather than silently executed.
+ * @param {{ packageRoot: string, platform?: NodeJS.Platform, arch?: string }} options
+ */
+export function resolveBundledTools({ packageRoot, platform = process.platform, arch = process.arch }) {
+  let manifest
+  try {
+    manifest = JSON.parse(readFileSync(join(packageRoot, TOOLS_MANIFEST), 'utf8'))
+  } catch (error) {
+    const reason = error?.code === 'ENOENT' ? 'manifest-missing' : 'manifest-invalid'
+    return { tools: {}, dirs: [], reason }
+  }
+  const key = platformKey(platform, arch)
+  if (manifest?.schemaVersion !== 1 || manifest.name !== 'tools' || manifest.tools === null || typeof manifest.tools !== 'object') {
+    return { tools: {}, dirs: [], reason: 'manifest-invalid' }
+  }
+  if (key === undefined) return { tools: {}, dirs: [], reason: 'unsupported-platform' }
+  const tools = {}
+  const dirs = []
+  for (const [name, entry] of Object.entries(manifest.tools)) {
+    const version = entry?.version
+    const binary = entry?.binary
+    const asset = entry?.assets?.[key]
+    if (typeof version !== 'string' || typeof binary !== 'string' || asset === undefined
+      || typeof asset.binarySha256 !== 'string' || !/^[0-9a-f]{64}$/iu.test(asset.binarySha256)) {
+      tools[name] = { available: false, reason: 'manifest-invalid' }
+      continue
+    }
+    const root = join(packageRoot, 'bin', 'tools', name, version, key)
+    const path = join(root, binary)
+    try {
+      const stat = lstatSync(path)
+      if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('not-a-file')
+      accessSync(path, constants.X_OK)
+      const actual = createHash('sha256').update(readFileSync(path)).digest('hex')
+      if (actual.toLowerCase() !== asset.binarySha256.toLowerCase()) throw new Error('checksum-mismatch')
+      tools[name] = { available: true, path, version, root, binary }
+      dirs.push(root)
+    } catch (error) {
+      tools[name] = { available: false, reason: error?.message === 'checksum-mismatch' ? 'checksum-mismatch' : 'not-executable', version }
+    }
+  }
+  return { tools, dirs, reason: dirs.length === 0 ? 'none-available' : undefined }
 }
 
 function executableOnPath(name, env) {
@@ -154,15 +202,25 @@ export function installHint({ platform = process.platform } = {}) {
  * Build the read-only readiness report used by the route and the client.
  */
 export function readiness({ packageRoot, env = process.env, platform = process.platform, arch = process.arch, nvim = resolveNvim({ packageRoot, env, platform, arch }) } = {}) {
+  const bundledTools = resolveBundledTools({ packageRoot, platform, arch })
+  const toolCheck = (id, label, { required = false } = {}) => {
+    const bundled = bundledTools.tools[id]
+    if (bundled?.available === true) return { id, label, ok: true, required, source: 'bundled', path: bundled.path, detail: `${bundled.version} (bundled)` }
+    const system = checkCommand(id, env)
+    return { id, label, required, source: system.ok ? 'system' : 'none', ...system }
+  }
   const checks = [
     { id: 'nvim', label: 'Neovim', ok: nvim.available, required: true, detail: nvim.available ? `${nvim.version} (${nvim.source})` : (nvim.reason ?? 'not found') },
     { id: 'git', label: 'Git', ...checkCommand('git', env), required: true },
     { id: 'cc', label: 'C compiler (Treesitter)', ...checkCommand('cc', env) },
     { id: 'rg', label: 'ripgrep', ...checkCommand('rg', env) },
-    { id: 'fd', label: 'fd', ...checkCommand('fd', env) },
-    { id: 'fzf', label: 'fzf', ...checkCommand('fzf', env) },
+    toolCheck('fd', 'fd'),
+    toolCheck('fzf', 'fzf'),
+    toolCheck('rust-analyzer', 'rust-analyzer'),
+    { id: 'rustc', label: 'Rust compiler (system)', ...checkCommand('rustc', env) },
+    { id: 'cargo', label: 'Cargo (system)', ...checkCommand('cargo', env) },
     { id: 'curl', label: 'curl', ...checkCommand('curl', env) },
     { id: 'lazygit', label: 'lazygit', ...checkCommand('lazygit', env) },
   ]
-  return { nvim, checks, installHint: installHint({ platform }) }
+  return { nvim, checks, tools: bundledTools.tools, installHint: installHint({ platform }) }
 }

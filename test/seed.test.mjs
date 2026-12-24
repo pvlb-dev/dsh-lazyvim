@@ -74,7 +74,7 @@ test('the real package seeds a LazyVim profile that starts without fetching plug
     })
     assert.equal(result.status, 0, result.stderr)
     const output = `${result.stdout}\n${result.stderr}`
-    assert.match(output, /LAZY_OK 42/u)
+    assert.match(output, /LAZY_OK 44/u)
     assert.match(output, /OPTIONS true true a true 2 2 2 true 0/u)
   } finally {
     rmSync(base, { recursive: true, force: true })

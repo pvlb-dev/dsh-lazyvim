@@ -1,6 +1,6 @@
 /** Shared LazyVim start reservation for the guide route and agent-driven reveal. */
 import { existsSync, lstatSync, unlinkSync } from 'node:fs'
-import { installHint, readiness, resolveNvim } from './bundle.js'
+import { installHint, readiness, resolveBundledTools, resolveNvim } from './bundle.js'
 import { buildLaunchCommand } from './launch.js'
 import { editorPaths, ensurePrivateDir, sessionSocketPath } from './paths.js'
 import { isSocketLive } from './rpc.js'
@@ -27,6 +27,7 @@ export function createStarter(options) {
   const resolve = options.resolve ?? ((args) => resolveNvim({ packageRoot, env, ...args }))
   const seed = options.seed ?? seedProfile
   const live = options.live ?? isSocketLive
+  const toolsPath = resolveBundledTools({ packageRoot, env, platform: process.platform, arch: process.arch }).dirs.join(':')
   /** @type {Map<string, {at: number, terminalId: string | undefined, body: any}>} */
   const starts = new Map()
 
@@ -68,6 +69,7 @@ export function createStarter(options) {
           nvimPath: null,
           socketPath: socket,
           env: paths,
+          toolsPath,
           installHint: installHint() ?? 'Neovim 0.11.2 or newer was not found.',
         })
         record.body = {
@@ -94,6 +96,7 @@ export function createStarter(options) {
         nvimPath: nvim.path,
         socketPath: socket,
         env: paths,
+        toolsPath,
         installHint: installHint() ?? undefined,
       })
       record.body = {
