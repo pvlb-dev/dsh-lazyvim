@@ -121,6 +121,10 @@ The agent has these tools in the Session's own editor:
 - `vim_keysend` — send actual keys (Neovim key notation) for UI-only flows
   such as the LazyVim dashboard, Lazy, Mason and dialogs. Mappings and the
   current mode apply; prefer `vim_exec` when an Ex equivalent exists.
+- `lazyvim_health` — run `:LazyHealth`, capture the health buffer and return a
+  compact diagnostic: core pass/fail, warning/error totals, non-OK sections and
+  notable findings. The full multi-thousand-line buffer is not returned; pass
+  `section` for one section's details.
 
 All tools are scoped to the calling Session and its workspace; the Vim tools
 also accept the live LazyVim config root (`~/.config/dsh-lazyvim`). A second

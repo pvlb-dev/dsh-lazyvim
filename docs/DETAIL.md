@@ -25,7 +25,8 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
   style is disabled).
 - Agent tools `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and
   `vim_keysend` over the Session's Neovim RPC socket; the Vim tools may also
-  address the live LazyVim config root. `vim_show` opens a real buffer in a new tab and marks
+  address the live LazyVim config root. `lazyvim_health` runs LazyHealth and
+  returns a filtered core/warning report. `vim_show` opens a real buffer in a new tab and marks
   a range; it can start LazyVim in a core terminal when none is live. `vim_notify`
   stays the non-intrusive floating preview.
 - A composer control that attaches the current live visual selection as a

@@ -3,6 +3,7 @@ import { existsSync, realpathSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { EDIT_LUA, EXEC_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
+import { healthReport } from './health.js'
 import { isSocketLive, nvimLua, nvimRequest } from './rpc.js'
 import { isInside, sessionSocketPath } from './paths.js'
 
@@ -202,9 +203,9 @@ export async function keysendEditor({ socket, keys, signal }) {
 /**
  * Register the three tools and the short prompt section.
  * @param {any} scope service-bearing context
- * @param {{ paths: ReturnType<import('./paths.js').editorPaths>, starter?: ReturnType<import('./starter.js').createStarter> }} options
+ * @param {{ paths: ReturnType<import('./paths.js').editorPaths>, starter?: ReturnType<import('./starter.js').createStarter>, packageRoot: string }} options
  */
-export function registerTools(scope, { paths, starter }) {
+export function registerTools(scope, { paths, starter, packageRoot }) {
   const socketFor = (exec) => {
     const session = exec.agent?.session
     if (session === undefined) throw new Error('vim tools require an agent Session')
@@ -251,6 +252,28 @@ export function registerTools(scope, { paths, starter }) {
   }
 
   const definitions = [
+    {
+      name: 'lazyvim_health',
+      description: 'Run LazyVim\'s :LazyHealth in the Session editor, capture the health buffer, and return a compact diagnostic: core pass/fail, warning/error totals, non-OK sections and notable findings. Use before installing or fixing language tooling; it returns the filtered overview, not the full multi-thousand-line buffer. Requires a live editor (vim_show can start one).',
+      parameters: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          section: { type: 'string', description: 'Optional health section name to return its findings in full, for example lazyvim or mason.' },
+        },
+      },
+      output: OUTPUT,
+      timeoutMs: 180_000,
+      async execute(args, exec) {
+        return await healthReport({
+          socket: socketFor(exec),
+          packageRoot,
+          env: process.env,
+          section: typeof args?.section === 'string' ? args.section : undefined,
+          signal: exec.signal,
+        })
+      },
+    },
     {
       name: 'vim_read',
       description: 'Read the Session\'s live LazyVim editor: active file, cursor, visual selection and LSP diagnostics. Use when the user refers to what they see or selected. It never changes the editor.',
@@ -410,6 +433,7 @@ export function registerTools(scope, { paths, starter }) {
     order: 2250,
     text: [
       'The Session can have a live LazyVim/Neovim editor.',
+      'lazyvim_health runs :LazyHealth and returns a filtered diagnostic: core pass/fail, warning/error totals, non-OK sections and notable findings. Use it before installing or fixing language tooling; it may load all LazyVim plugins and needs a live editor.',
       'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
       'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens that file in a new tab in the real editor (leaving the current tab untouched), moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
       'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',

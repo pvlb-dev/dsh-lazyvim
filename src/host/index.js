@@ -28,7 +28,7 @@ export function apply(ctx) {
       })
     })
     ctx.inject(['tools', 'systemPrompt', 'workingDirectory', 'terminalController', 'typertGateway'], (scope) => {
-      registerTools(scope, { paths, starter })
+      registerTools(scope, { paths, starter, packageRoot: PACKAGE_ROOT })
     })
   } else {
     if (ctx.webServer !== undefined) {
@@ -44,7 +44,7 @@ export function apply(ctx) {
       })
     }
     if (ctx.tools !== undefined && ctx.systemPrompt !== undefined && ctx.workingDirectory !== undefined) {
-      registerTools(ctx, { paths, starter })
+      registerTools(ctx, { paths, starter, packageRoot: PACKAGE_ROOT })
     }
   }
 }

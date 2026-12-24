@@ -17,7 +17,7 @@ rules, the trigger table and the traps that bite first.
 `dsh-lazyvim` is a DSH Web bundle that opens Neovim with LazyVim from the right
 sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
-provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and `vim_keysend`.
+provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`, `vim_keysend` and `lazyvim_health`.
 
 The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
@@ -146,6 +146,10 @@ Add a row the first time a task makes you read a file twice.
 - **The live config root is trusted.** `~/.config/dsh-lazyvim` is accepted by
   the Vim tools in addition to the Session workspace; the repo starter remains
   the template for new profiles and seeding never overwrites.
+- **`lazyvim_health` is a filtered diagnostic.** Run `:LazyHealth`, capture the
+  health buffer, return core/warning/error summary and notable findings; never
+  dump the full multi-thousand-line buffer by default. Core is the LazyVim
+  health section plus required readiness.
 - **`vim_show` is intentionally intrusive.** It opens the real buffer in a new
   tab (preserving the current tab/window/editing context), moves the cursor and
   marks the range, but never edits text. Without a live
