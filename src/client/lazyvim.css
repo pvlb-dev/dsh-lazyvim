@@ -101,13 +101,9 @@
 }
 
 .dsh-lazyvim-attach {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  flex-wrap: wrap;
-  width: 100%;
-  padding: 6px 0 0;
   color: var(--dsw-alias-label-secondary, inherit);
   font-size: 12px;
   line-height: 1.4;

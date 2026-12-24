@@ -157,11 +157,12 @@ Add a row the first time a task makes you read a file twice.
   `lazyvim-settings` tab kind and the gear inside the existing LazyVim | Lazygit
   capsule open the right-sidebar settings page. Do not add a Vim-startup info
   float back.
-- **Editor selection stays a visible composer control.** The live editor is the
-  core terminal; its body has no plugin slot and taking over its title is not
-  acceptable. The editor tab-menu experiment was effectively invisible to the
-  operator and was reverted; keep the centered composer button. A floating pill
-  in the editor would need a core terminal chrome slot.
+- **Editor selection is a composer input control.** Register it in
+  `conversation.input.right`, inside the composer card, so it hides with the
+  composer. Do not put it in `conversation.composer.dock`: that seat is ambient
+  below the card and stayed visible when the composer was closed. The live
+  editor is the core terminal; a floating pill there would need a core chrome
+  slot.
 - **`lazyvim_health` is a filtered diagnostic.** Run `:LazyHealth`, capture the
   health buffer, return core/warning/error summary and notable findings; never
   dump the full multi-thousand-line buffer by default. Core is the LazyVim

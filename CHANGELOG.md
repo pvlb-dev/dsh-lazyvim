@@ -23,6 +23,8 @@
   `vim_keysend` (actual key input for LazyVim/Lazy/Mason UI flows).
 - Allow `vim_read`, `vim_notify`, `vim_show` and `vim_edit` to use the live
   `~/.config/dsh-lazyvim` profile root as well as the Session workspace.
+- Move **Attach editor selection** into the composer input row so it hides
+  when the composer closes (and label it **Attach** there).
 - Add `lazyvim_health`: runs LazyHealth, filters the health buffer to core
   pass/fail, warning/error totals, non-OK sections and notable findings.
 - Add `npm run health` release gate: the same filtered report against the live

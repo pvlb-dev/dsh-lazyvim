@@ -106,8 +106,8 @@ export function apply(ctx) {
     },
   }, EditorTerminalOpener)), 'dsh-lazyvim: editor terminal watcher')
 
-  ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
-    name: 'conversation.composer.dock',
+  ctx.effect(() => ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
+    name: 'conversation.input.right',
     id: 'dsh-lazyvim-selection',
     order: 4,
     locale: LOCALE_NS,

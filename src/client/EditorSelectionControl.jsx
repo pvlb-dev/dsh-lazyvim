@@ -72,7 +72,7 @@ export function EditorSelectionControl({ sessionId, useInput, inputActions, t })
         <path d="M6.6 9.4 9.4 6.6M5.2 10.8l-1.5 1.5a2.05 2.05 0 0 1-2.9-2.9l2.3-2.3m7.9-1.9 1.5-1.5a2.05 2.05 0 0 1 2.9 2.9l-2.3 2.3" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M3.2 4.1h3.2M9.6 11.9h3.2" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
       </svg>
-      <span>{t('attachSelection')}</span>
+      <span>{t('attachShort')}</span>
     </button>}
     {message !== '' && <span className="dsh-lazyvim-attach-message" role="status" aria-live="polite">{message}</span>}
   </div>
