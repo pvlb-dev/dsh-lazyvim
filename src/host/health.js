@@ -141,7 +141,12 @@ export async function healthReport({ socket, packageRoot, env = process.env, sec
   const staticReadiness = readiness({ packageRoot, env })
   const required = staticReadiness.checks.filter((check) => check.required)
   const coreBase = {
-    readiness: required.map(({ id, label, ok, source, detail }) => ({ id, label, ok, source, detail })),
+    readiness: required.map(({ id, label, ok, source, detail }) => {
+      const check = { id, label, ok }
+      if (source !== undefined) check.source = source
+      if (detail !== undefined) check.detail = detail
+      return check
+    }),
   }
   if (!(await isSocketLive(socket, { signal }))) {
     return {

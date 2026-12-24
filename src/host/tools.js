@@ -265,13 +265,14 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
       output: OUTPUT,
       timeoutMs: 180_000,
       async execute(args, exec) {
-        return await healthReport({
+        const report = await healthReport({
           socket: socketFor(exec),
           packageRoot,
           env: process.env,
           section: typeof args?.section === 'string' ? args.section : undefined,
           signal: exec.signal,
         })
+        return JSON.parse(JSON.stringify(report))
       },
     },
     {
