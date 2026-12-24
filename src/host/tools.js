@@ -324,7 +324,7 @@ export function registerTools(scope, { paths, starter }) {
     text: [
       'The Session can have a live LazyVim/Neovim editor.',
       'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
-      'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens or focuses that file in the real editor, moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
+      'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens that file in a new tab in the real editor (leaving the current tab untouched), moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
       'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',
       'These tools are scoped to this Session and its workspace; a second Session must not reach this editor.',
     ].join(' '),
