@@ -249,7 +249,7 @@ export function registerTools(scope, { paths, starter }) {
     },
     {
       name: 'vim_show',
-      description: 'Show a file and line range in the Session\'s LazyVim editor: open or focus the real buffer, put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_notify for a non-intrusive floating preview.',
+      description: 'Show a file and line range in the Session\'s LazyVim editor in a new tab: the current tab, window, cursor and unsaved buffer state stay untouched. Put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_notify for a non-intrusive floating preview.',
       parameters: {
         type: 'object',
         additionalProperties: false,

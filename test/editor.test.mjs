@@ -114,7 +114,7 @@ test('live editor tools work against bundled Neovim', { skip: nvim.available ? f
     assert.equal(readFileSync(other, 'utf8'), otherBefore)
 
     const switched = await showEditor({ socket, workspace, path: file, line: 3 })
-    assert.equal(switched.opened, false)
+    assert.equal(switched.opened, true)
     const returned = await readEditor({ socket, workspace })
     assert.equal(returned.path, file)
     assert.equal(returned.cursor.line, 3)

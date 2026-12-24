@@ -108,8 +108,9 @@ The agent has these tools in the Session's own editor:
   diagnostics. It reads the live visual selection without changing the buffer.
 - `vim_notify` — read-only floating preview of a file or line range without
   changing the active buffer, cursor, selection or unsaved state.
-- `vim_show` — open or focus the real file at a line/range, move the cursor
-  and mark the range. It intentionally leaves visual/insert mode; it never
+- `vim_show` — open the real file at a line/range in a **new tab** (even when
+  the target is already visible), leaving the current tab, cursor and unsaved
+  editing state untouched; then move the cursor and mark the range. It intentionally leaves visual/insert mode; it never
   edits text. If no editor is live, it starts LazyVim in a new core terminal tab
   when the Web client is open.
 - `vim_edit` — replace an inclusive line range in the target buffer, never

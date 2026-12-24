@@ -243,34 +243,17 @@ if end_line < line or end_line > total then
   error(string.format("range %d-%d is outside the buffer's %d lines", line, end_line, total))
 end
 
-local current_tab = vim.api.nvim_get_current_tabpage()
-local win = nil
-local fallback = nil
-for _, w in ipairs(vim.api.nvim_list_wins()) do
-  if vim.api.nvim_win_get_buf(w) == target then
-    if vim.api.nvim_win_get_tabpage(w) == current_tab then win = w; break end
-    fallback = fallback or w
-  end
-end
-if win == nil then win = fallback end
-
-local opened = false
-if win == nil then
-  local ok_tab = pcall(vim.cmd, "tabnew")
-  if not ok_tab then
-    local ok_split = pcall(vim.cmd, "vsplit")
-    if not ok_split then error("could not open a window for the target buffer") end
-  end
-  win = vim.api.nvim_get_current_win()
-  local blank = vim.api.nvim_win_get_buf(win)
-  vim.api.nvim_win_set_buf(win, target)
-  if blank ~= target and vim.api.nvim_buf_is_valid(blank)
-    and vim.api.nvim_buf_get_name(blank) == "" and not vim.bo[blank].modified then
-    pcall(vim.api.nvim_buf_delete, blank, { force = true })
-  end
-  opened = true
-else
-  vim.api.nvim_set_current_win(win)
+-- Always use a fresh tab: the person's current tab, window, cursor, mode and
+-- unsaved buffer state stay exactly where they were.
+local opened = true
+local ok_tab = pcall(vim.cmd, "tabnew")
+if not ok_tab then error("could not open a new tab for the target buffer") end
+local win = vim.api.nvim_get_current_win()
+local blank = vim.api.nvim_win_get_buf(win)
+vim.api.nvim_win_set_buf(win, target)
+if blank ~= target and vim.api.nvim_buf_is_valid(blank)
+  and vim.api.nvim_buf_get_name(blank) == "" and not vim.bo[blank].modified then
+  pcall(vim.api.nvim_buf_delete, blank, { force = true })
 end
 
 local text = vim.api.nvim_buf_get_lines(target, line - 1, line, false)[1] or ""

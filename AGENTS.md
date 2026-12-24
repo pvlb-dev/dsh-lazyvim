@@ -138,8 +138,9 @@ Add a row the first time a task makes you read a file twice.
   profiles; merge them into an existing profile by hand.
 - **`vim_notify` is read-only.** It must preserve the active buffer, cursor,
   visual selection and unsaved state; keep the real-Neovim tests.
-- **`vim_show` is intentionally intrusive.** It opens/focuses the real buffer,
-  moves the cursor and marks the range, but never edits text. Without a live
+- **`vim_show` is intentionally intrusive.** It opens the real buffer in a new
+  tab (preserving the current tab/window/editing context), moves the cursor and
+  marks the range, but never edits text. Without a live
   editor it starts LazyVim in a new core terminal tab through the guide's launch
   reservation and a user terminal; do not add a second terminal owner.
 

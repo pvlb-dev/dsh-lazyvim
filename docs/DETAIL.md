@@ -24,7 +24,7 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
   spaces-for-tabs with two-space indentation (Python's four-space recommended
   style is disabled).
 - Agent tools `vim_read`, `vim_notify`, `vim_show` and `vim_edit` over the
-  Session's Neovim RPC socket. `vim_show` opens/focuses a real buffer and marks
+  Session's Neovim RPC socket. `vim_show` opens a real buffer in a new tab and marks
   a range; it can start LazyVim in a core terminal when none is live. `vim_notify`
   stays the non-intrusive floating preview.
 - A composer control that attaches the current live visual selection as a

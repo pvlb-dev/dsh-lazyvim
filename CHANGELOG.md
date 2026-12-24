@@ -14,6 +14,8 @@
   start two editors.
 - Clear a lingering `vim_notify` floating preview when `vim_show` opens the
   real file; a non-focusable overlay could otherwise swallow pointer input.
+- `vim_show` now always opens the target in a new tab, so a reveal never
+  displaces the user's current tab or unsaved editing context.
 - Bundle pinned, checksummed `fzf` 0.76.0, `fd` 10.5.2 and `rust-analyzer`
   2026-12-21 for Linux x64/arm64; put them on the editor's PATH. Add the LazyVim
   Rust extra with pinned `crates.nvim`/`rustaceanvim` plugins.
