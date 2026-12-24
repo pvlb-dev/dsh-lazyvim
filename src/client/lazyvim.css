@@ -218,3 +218,23 @@
 .dsh-lazyvim-about p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--dsw-alias-label-secondary, inherit); }
 .dsh-lazyvim-about ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary, inherit); }
 .dsh-lazyvim-about a { color: var(--dsw-alias-label-link, var(--dsw-alias-state-business-primary, inherit)); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Attach selection in a terminal tab's actions menu. */
+.dsh-lazyvim-tab-menu-item { display: flex; flex-direction: column; gap: 4px; }
+.dsh-lazyvim-tab-menu-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--dsw-radius-md, 8px);
+  background: transparent;
+  color: var(--dsw-alias-label-primary, inherit);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dsh-lazyvim-tab-menu-button:hover:not(:disabled) { background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12)); }
+.dsh-lazyvim-tab-menu-button:disabled { opacity: 0.55; cursor: default; }
+.dsh-lazyvim-tab-menu-item .dsh-lazyvim-attach-message { padding: 0 10px; }

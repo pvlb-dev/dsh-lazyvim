@@ -29,7 +29,7 @@ of both bundles; dsh-lazyvim does not replace the core terminal.
   returns a filtered core/warning report. `vim_show` opens a real buffer in a new tab and marks
   a range; it can start LazyVim in a core terminal when none is live. `vim_notify`
   stays the non-intrusive floating preview.
-- A composer control that attaches the current live visual selection as a
+- An editor terminal-tab action that attaches the current live visual selection as a
   quote through the public input action face; it is not an agent tool.
 
 ## Boundaries

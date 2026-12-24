@@ -1,6 +1,6 @@
 /** Register the LazyVim tab and the combined LazyVim | Lazygit guide card. */
 import { de, en } from './locales.js'
-import { EditorSelectionControl } from './EditorSelectionControl.jsx'
+import { EditorSelectionMenuItem } from './EditorSelectionMenuItem.jsx'
 import { EditorTerminalOpener } from './EditorTerminalOpener.jsx'
 import { LazyLine } from './LazyLine.jsx'
 import { LazyVimSettings } from './LazySettings.jsx'
@@ -106,12 +106,12 @@ export function apply(ctx) {
     },
   }, EditorTerminalOpener)), 'dsh-lazyvim: editor terminal watcher')
 
-  ctx.effect(() => ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
-    name: 'conversation.composer.dock',
-    id: 'dsh-lazyvim-selection',
-    order: 4,
+  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.menu.item', () => ctx.slots.register({
+    name: 'sidebar.right.tab.menu.item',
+    id: 'dsh-lazyvim-editor-selection',
+    order: 10,
     locale: LOCALE_NS,
-  }, EditorSelectionControl)), 'dsh-lazyvim: editor selection link')
+  }, EditorSelectionMenuItem)), 'dsh-lazyvim: editor tab selection action')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
     name: 'sidebar.right.pane.tab',

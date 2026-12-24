@@ -157,10 +157,11 @@ also accept the live LazyVim config root (`~/.config/dsh-lazyvim`). A second
 Session cannot use this Session's editor. `vim_read`, `vim_notify`, `vim_edit`,
 `vim_exec` and `vim_keysend` report a missing editor; `vim_show` can start one.
 
-While a LazyVim editor is live, the composer offers **Attach editor selection**.
-It asks the Host for the same Session socket's current visual selection and
-inserts it as an atomic composer quote through the public input action face. It
-is a composer control, not an agent tool. The selection is read only when the
+While a LazyVim editor is live, the **LazyVim terminal tab's actions menu** offers
+**Attach editor selection**. It asks the Host for the same Session socket's
+current visual selection and inserts it as an atomic composer quote through the
+public input action face. It is an editor-tab action, not an agent tool. The
+selection is read only when the
 control is clicked; there is no live cursor stream or follow mode.
 
 ## First-run notes
