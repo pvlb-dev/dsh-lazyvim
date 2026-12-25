@@ -162,7 +162,9 @@ Add a row the first time a task makes you read a file twice.
   composer. Do not put it in `conversation.composer.dock`: that seat is ambient
   below the card and stayed visible when the composer was closed. The live
   editor is the core terminal; a floating pill there would need a core chrome
-  slot.
+  slot. Presence must keep polling the Session socket while the composer is
+  mounted: a check that stops once the editor is live leaves open/close stale
+  until a page reload.
 - **`lazyvim_health` is a filtered diagnostic.** Run `:LazyHealth`, capture the
   health buffer, return core/warning/error summary and notable findings; never
   dump the full multi-thousand-line buffer by default. Core is the LazyVim

@@ -25,6 +25,8 @@
   `~/.config/dsh-lazyvim` profile root as well as the Session workspace.
 - Move **Attach editor selection** into the composer input row so it hides
   when the composer closes (and label it **Attach** there).
+- Follow the editor's open/closed state while the composer is mounted so
+  **Attach** appears and disappears without a page reload.
 - Add `lazyvim_health`: runs LazyHealth, filters the health buffer to core
   pass/fail, warning/error totals, non-OK sections and notable findings.
 - Add `npm run health` release gate: the same filtered report against the live

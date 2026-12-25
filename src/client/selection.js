@@ -82,6 +82,35 @@ export async function loadEditorStatus(sessionId, options) {
   return result.ok && result.value?.state === 'live'
 }
 
+export const EDITOR_STATUS_POLL_MS = 1000
+
+/**
+ * Poll the Session's live editor status while the composer control is mounted.
+ * The Host exposes socket liveness, not a change stream, so a request after
+ * every interval keeps open and close in sync without a page reload.
+ * @param {string} sessionId
+ * @param {(live: boolean) => void} onChange
+ * @param {{fetchImpl?: typeof fetch, timeoutMs?: number, intervalMs?: number}} [options]
+ * @returns {() => void}
+ */
+export function watchEditorStatus(sessionId, onChange, { intervalMs = EDITOR_STATUS_POLL_MS, ...options } = {}) {
+  if (typeof sessionId !== 'string' || sessionId === '' || typeof onChange !== 'function') return () => {}
+  let stopped = false
+  let timer
+  const tick = async () => {
+    if (stopped) return
+    const live = await loadEditorStatus(sessionId, options).catch(() => false)
+    if (stopped) return
+    onChange(live)
+    if (!stopped) timer = setTimeout(() => { void tick() }, intervalMs)
+  }
+  void tick()
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+  }
+}
+
 /**
  * @param {string} sessionId
  * @param {{fetchImpl?: typeof fetch}} [options]

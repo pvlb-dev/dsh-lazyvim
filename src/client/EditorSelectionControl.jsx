@@ -1,6 +1,6 @@
 /** Composer control: attach the live LazyVim visual selection as a quote. */
 import { useEffect, useState } from 'react'
-import { loadEditorStatus, loadSelection, selectionSummary } from './selection.js'
+import { loadSelection, selectionSummary, watchEditorStatus } from './selection.js'
 
 /**
  * @param {{
@@ -17,18 +17,12 @@ export function EditorSelectionControl({ sessionId, useInput, inputActions, t })
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
-  // Event-driven presence, not a poll: check on mount and when the draft is
-  // edited. The selection itself is only read on click.
+  // Presence follows the live Session socket while the composer is open. The
+  // selection itself is only read on click.
   useEffect(() => {
-    if (live || typeof sessionId !== 'string') return undefined
-    let cancelled = false
-    const timer = setTimeout(() => {
-      void loadEditorStatus(sessionId).then((value) => {
-        if (!cancelled) setLive(value)
-      })
-    }, 250)
-    return () => { cancelled = true; clearTimeout(timer) }
-  }, [sessionId, draftRev, live])
+    setLive(false)
+    return watchEditorStatus(sessionId, setLive)
+  }, [sessionId])
 
   useEffect(() => { setMessage('') }, [draftRev])
 

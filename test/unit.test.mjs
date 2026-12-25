@@ -10,7 +10,7 @@ import { readiness, resolveBundledNvim, resolveBundledTools } from '../src/host/
 import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
-import { loadEditorStatus, loadSelection, selectionSummary } from '../src/client/selection.js'
+import { loadEditorStatus, loadSelection, selectionSummary, watchEditorStatus } from '../src/client/selection.js'
 import { createStarter } from '../src/host/starter.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
@@ -103,6 +103,35 @@ test('the composer selection helper posts the Session and sanitizes the reply', 
     body: 'one',
   })
   assert.equal(await loadEditorStatus('session-1', { fetchImpl: async () => new Response(JSON.stringify({ state: 'live' }), { status: 200 }) }), true)
+})
+
+test('the composer presence polling follows the editor opening and closing', async () => {
+  let state = 'idle'
+  const seen = []
+  const stop = watchEditorStatus('session-1', (live) => { seen.push(live) }, {
+    intervalMs: 5,
+    fetchImpl: async () => new Response(JSON.stringify({ state }), { status: 200 }),
+  })
+  const waitFor = async (predicate) => {
+    const deadline = Date.now() + 2000
+    while (!predicate()) {
+      if (Date.now() > deadline) throw new Error('timed out waiting for editor status')
+      await new Promise((resolve) => setTimeout(resolve, 2))
+    }
+  }
+  try {
+    await waitFor(() => seen.at(-1) === false)
+    state = 'live'
+    await waitFor(() => seen.at(-1) === true)
+    state = 'idle'
+    await waitFor(() => seen.at(-1) === false)
+    const count = seen.length
+    stop()
+    await new Promise((resolve) => setTimeout(resolve, 25))
+    assert.equal(seen.length, count)
+  } finally {
+    stop()
+  }
 })
 
 test('the font route serves the bundled regular face', async () => {

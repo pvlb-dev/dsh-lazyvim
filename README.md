@@ -161,9 +161,11 @@ While a LazyVim editor is live, the **composer's right tool row** offers
 **Attach editor selection** (short label **Attach**). It lives inside the
 composer card, so it disappears when the composer closes. It asks the Host for
 the same Session socket's current visual selection and inserts it as an atomic
-composer quote through the public input action face. It is a composer control,
-not an agent tool. The selection is read only when the
-control is clicked; there is no live cursor stream or follow mode.
+composer quote through the public input action face. The control tracks the
+editor's live state while the composer is open, so it appears and disappears
+without a page reload. It is a composer control, not an agent tool. The
+selection is read only when the control is clicked; there is no live cursor
+stream or follow mode.
 
 ## First-run notes
 
