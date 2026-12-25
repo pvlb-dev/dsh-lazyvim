@@ -104,7 +104,9 @@ seeded before they changed.
 
 Before a release, with LazyVim live for the Session, run `npm run health`; it
 uses the same filtered report as the agent tool and exits non-zero unless the
-core LazyVim health section and required readiness are green.
+core LazyVim health section and required readiness are green. Known limits of
+DSH's terminal (the Kitty graphics protocol and optional image/media tools) are
+reported as warnings; errors are reserved for actionable plugin problems.
 
 ## Settings and project info
 
@@ -172,10 +174,11 @@ stream or follow mode.
 - The pinned LazyVim core and declared extra plugins are already in the package.
   LazyVim may still fetch language servers and tools on demand and shows that
   work through Mason. User config lives outside the package after seeding.
-- The profile has `checker.enabled = false`; the preinstalled LazyVim core and
-  extras are shipped pinned and without git history, so plugin updates come
-  with the DSH package. Your own additions under `lua/plugins/local.lua` are
-  normal lazy.nvim plugins and can be managed there.
+- The profile has `checker.enabled = false` and Lazy.nvim's luarocks support
+  disabled; the preinstalled LazyVim core and extras are shipped pinned and
+  without git history, so plugin updates come with the DSH package. Your own
+  additions under `lua/plugins/local.lua` are normal lazy.nvim plugins and can
+  be managed there.
 - A missing C compiler or Treesitter parser does not block the editor. LazyVim's
   own `:checkhealth` is the place to see language tooling status.
 - The plugin serves one regular JetBrainsMono Nerd Font face through a fixed

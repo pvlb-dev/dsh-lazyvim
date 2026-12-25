@@ -65,6 +65,7 @@ test('the real package seeds a LazyVim profile that starts without fetching plug
     const result = spawnSync(bundled.path, [
       '--headless',
       '-c', "lua local s=require('lazy').stats(); print('LAZY_OK', s.count)",
+      '-c', "lua print('ROCKS', require('lazy.core.config').options.rocks.enabled)",
       '-c', "lua vim.cmd('set filetype=python'); print('OPTIONS', vim.o.wrap, vim.o.showbreak == '+++ ', vim.o.mouse, vim.o.expandtab, vim.bo.shiftwidth, vim.bo.tabstop, vim.bo.softtabstop, vim.bo.expandtab, vim.g.python_recommended_style)",
       '-c', 'qa!',
     ], {
@@ -75,6 +76,7 @@ test('the real package seeds a LazyVim profile that starts without fetching plug
     assert.equal(result.status, 0, result.stderr)
     const output = `${result.stdout}\n${result.stderr}`
     assert.match(output, /LAZY_OK 44/u)
+    assert.match(output, /ROCKS false/u)
     assert.match(output, /OPTIONS true true a true 2 2 2 true 0/u)
   } finally {
     rmSync(base, { recursive: true, force: true })

@@ -38,6 +38,11 @@ require("lazy").setup({
     enabled = false,
     notify = false,
   }, -- automatically check for plugin updates
+  rocks = {
+    -- The packaged profile is pinned and ships no rockspec plugins, so no
+    -- luarocks/hererocks toolchain is needed.
+    enabled = false,
+  },
   performance = {
     rtp = {
       -- disable some rtp plugins

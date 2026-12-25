@@ -135,6 +135,76 @@ const NOISE = /(?:unknown filetype|overlaps with|overlaps |setup \{|no deprecate
 const INFRA_SECTIONS = new Set(['vim.health', 'vim.pack', 'vim.provider', 'snacks', 'render-markdown', 'lazy'])
 const ACTIONABLE = /(?:not (?:installed|found|available|supported|executable|downloaded|built|in \$PATH)|missing|unavailable|failed|could not|no .*found|no usable|must be in \$PATH|not in \$PATH|none of the tools|tool not found|absent|requires|conflict)/iu
 
+/**
+ * Findings that only describe the DSH core terminal and its missing optional
+ * media tooling. They are real limitations, but not plugin problems; report
+ * them as warnings instead of errors so a fresh profile stays green on errors.
+ */
+const TERMINAL_LIMITATIONS = new Map([
+  ['vim.health', [/^Graphics protocol: not supported by this terminal\.$/u]],
+  ['snacks', [
+    /^None of the tools found: '(?:kitty|wezterm|ghostty|magick|convert|tectonic|pdflatex)'/u,
+    /^Tool not found: '(?:gs|mmdc)'$/u,
+    /^your terminal does not support the kitty graphics protocol$/u,
+    /^`magick` is required to convert images\./u,
+  ]],
+])
+
+function isTerminalLimitation(section, message) {
+  return TERMINAL_LIMITATIONS.get(section)?.some((pattern) => pattern.test(message)) === true
+}
+
+function isIgnoredEnvironmentError(section, finding, findings) {
+  if (isTerminalLimitation(section, finding.message)) return true
+  return section === 'lazy'
+    && /luarocks/u.test(finding.message)
+    && findings.some((item) => item.level === 'ok' && /no plugins require `luarocks`/u.test(item.message))
+}
+
+function sectionHeader(section) {
+  const counts = []
+  if (section.warning > 0) counts.push(`${section.warning} ⚠️`)
+  if (section.error > 0) counts.push(`${section.error} ❌`)
+  if (section.info > 0) counts.push(`${section.info} ℹ️`)
+  return `${section.name}: ${counts.length > 0 ? counts.join('  ') : '✅'}`
+}
+
+/**
+ * Downgrade known DSH-terminal limitations from errors to warnings without
+ * hiding findings from a different section, or any other error.
+ * @param {ReturnType<typeof parseHealth>} parsed
+ */
+export function reclassifyEnvironmentErrors(parsed) {
+  const sections = parsed.sections.map((section) => {
+    let changed = 0
+    const findings = section.findings.map((finding) => {
+      if (finding.level !== 'error' || !isIgnoredEnvironmentError(section.name, finding, section.findings)) return finding
+      changed += 1
+      return { ...finding, level: 'warning' }
+    })
+    if (changed === 0) return section
+    const next = {
+      ...section,
+      findings,
+      error: section.error - changed,
+      warning: section.warning + changed,
+    }
+    return { ...next, header: sectionHeader(next) }
+  })
+  const counts = { ok: 0, warning: 0, error: 0, info: 0 }
+  for (const section of sections) {
+    counts.ok += section.ok
+    counts.warning += section.warning
+    counts.error += section.error
+    counts.info += section.info
+  }
+  return {
+    sections,
+    findings: sections.flatMap((section) => section.findings.map((finding) => ({ section: section.name, ...finding }))),
+    counts,
+  }
+}
+
 /** Return non-OK findings that are errors or look actionable, without known noise. */
 export function notableFindings(findings) {
   return findings.filter((finding) => finding.level === 'warning' || finding.level === 'error')
@@ -180,7 +250,7 @@ export async function healthReport({ socket, packageRoot, env = process.env, sec
       notable_total: 0,
     }
   }
-  const parsed = parseHealth(Array.isArray(capture.lines) ? capture.lines : [])
+  const parsed = reclassifyEnvironmentErrors(parseHealth(Array.isArray(capture.lines) ? capture.lines : []))
   const lazyvim = parsed.sections.find((s) => s.name === 'lazyvim')
   const coreOk = Boolean(lazyvim) && lazyvim.warning === 0 && lazyvim.error === 0 && required.every((check) => check.ok)
   const notable = notableFindings(parsed.findings)

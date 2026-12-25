@@ -168,7 +168,9 @@ Add a row the first time a task makes you read a file twice.
 - **`lazyvim_health` is a filtered diagnostic.** Run `:LazyHealth`, capture the
   health buffer, return core/warning/error summary and notable findings; never
   dump the full multi-thousand-line buffer by default. Core is the LazyVim
-  health section plus required readiness.
+  health section plus required readiness. The starter disables Lazy rocks (no
+  packaged rockspec plugins), and known DSH-terminal image-protocol/optional
+  media-tool errors are downgraded to warnings; any other error stays visible.
 - **`vim_show` is intentionally intrusive.** It opens the real buffer in a new
   tab (preserving the current tab/window/editing context), moves the cursor and
   marks the range, but never edits text. Without a live
