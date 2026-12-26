@@ -61,6 +61,10 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 
 *A Session in use: the agent points into `src/host/tools.js` while the same live buffer is open in LazyVim.*
 
+<img src="assets/screenshots/explaining-code.png" alt="A DSH Web Session: the agent answers 'explain pls' about src/host/tools.js while the file is open in LazyVim." width="100%">
+
+*Ask about the code: the agent explains the live buffer in the Session chat while the file stays open in the editor.*
+
 <img src="assets/screenshots/lazyvim-dashboard.png" alt="LazyVim running in the DSH core terminal with the repository explorer open and the LazyVim dashboard showing Find File, Config, Lazy Extras and Quit." width="100%">
 
 *LazyVim opens the workspace in the existing core terminal; the Explorer and dashboard are ready.*

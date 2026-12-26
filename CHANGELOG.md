@@ -34,7 +34,8 @@
 - Add the new plugin icon and README hero, and restyle the README around the
   co-editing workflow with package, DSH, Neovim and platform badges.
 - Add real screenshots to the README: the Session chat beside the live LazyVim
-  editor, and the LazyVim dashboard in the DSH core terminal.
+  editor, the agent explaining that code, and the LazyVim dashboard in the DSH
+  core terminal.
 - Put the carved V plaque in the LazyVim guide button, reuse the G plaque from
   dsh-lazygit 0.2.x, and align the asset layout with that package. Raise the
   dsh-lazygit peer requirement to 0.2.x.

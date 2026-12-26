@@ -33,7 +33,7 @@ try {
   for (const required of [
     'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
     'cordis.patch.yml', 'assets/lazyvim-icon.png', 'assets/lazyvim-mark.png', 'assets/lazyvim_hero.jpeg',
-    'assets/screenshots/co-editing.png', 'assets/screenshots/lazyvim-dashboard.png',
+    'assets/screenshots/co-editing.png', 'assets/screenshots/explaining-code.png', 'assets/screenshots/lazyvim-dashboard.png',
     'locale/en.json', 'locale/de.json',
     'docs/DETAIL.md', 'docs/DETAIL.de.md', 'lib/index.js', 'lib/client.js',
     'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf',
@@ -58,7 +58,7 @@ try {
   assert.equal(packageJson.exports?.['./icon'], packageJson.icon, 'the ./icon export must match the package icon')
   const mark = readFileSync(join(root, 'assets/lazyvim-mark.png'))
   assert.equal(mark.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'assets/lazyvim-mark.png is not a PNG')
-  for (const screenshot of ['assets/screenshots/co-editing.png', 'assets/screenshots/lazyvim-dashboard.png']) {
+  for (const screenshot of ['assets/screenshots/co-editing.png', 'assets/screenshots/explaining-code.png', 'assets/screenshots/lazyvim-dashboard.png']) {
     const image = readFileSync(join(root, screenshot))
     assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${screenshot} is not a PNG`)
   }
