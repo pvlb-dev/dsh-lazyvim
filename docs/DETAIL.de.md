@@ -3,13 +3,14 @@
 LazyVim im vorhandenen Core-Terminal von DeepSeek Harness, mit dem Agenten am
 selben Editor.
 
-Die Startleiste zeigt eine **LazyVim | Lazygit**-Kapsel. LazyVim öffnet ein
-normales Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten
-Profil `dsh-lazyvim` und benennt den Tab in LazyVim um. Lazygit bleibt beim
-installierten dsh-lazygit-Bundle. Das LazyVim-Profil ist die Kombination beider
-Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal. Die Kapsel zeigt die
-V-Plakette für LazyVim, nutzt die von dsh-lazygit registrierte G-Plakette für
-die Lazygit-Hälfte und endet mit dem LazyVim-Einstellungs-Zahnrad. Über die
+Die Startleiste zeigt eine **LazyVim**-Karte. LazyVim öffnet ein normales
+Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten Profil
+`dsh-lazyvim` und benennt den Tab in LazyVim um. Ist dsh-lazygit zusätzlich
+installiert und selektiert, bekommt dieselbe Karte eine **Lazygit**-Hälfte mit
+dem Provider und dem gepinnten Binary dieses Bundles. Ohne dsh-lazygit steht
+die LazyVim-Karte allein; dsh-lazyvim ersetzt nicht das Core-Terminal. Die
+Karte zeigt die V-Plakette und endet mit dem LazyVim-Einstellungs-Zahnrad. Mit
+dsh-lazygit nutzt sie die dort registrierte G-Plakette, und über die
 Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
 
 ## Enthalten
@@ -47,13 +48,13 @@ keine stillen Dateischreibvorgänge. JetBrainsMono Nerd Font wird mitgeliefert u
 Terminal-Schriftart-Einstellung gewählt. LazyVims eigenes `:checkhealth` meldet
 fehlende optionale Sprachwerkzeuge.
 
-Das Paket braucht dsh-lazygit 0.2.x installiert und selektiert. Installation
+dsh-lazygit 0.2.x ist optional und ergänzt nur die Lazygit-Hälfte. Installation
 und Erststart stehen im README.
 
 
 ## Einstellungen und Projektinfo
 
-Das Zahnrad in der LazyVim-|-Lazygit-Guideline öffnet den LazyVim-Einstellungs-Tab:
+Das Zahnrad in der LazyVim-Guide-Karte öffnet den LazyVim-Einstellungs-Tab:
 Konfiguration als `dsh-lazyvim-config.tar.gz` exportieren/importieren (mit
 Sicherung), über ein optionales Dotfiles-Repository sichern/wiederherstellen und
 einen immer sichtbaren Über-Abschnitt mit Projektlinks, Hinweis zur

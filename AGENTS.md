@@ -19,10 +19,12 @@ sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
 provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`, `vim_keysend` and `lazyvim_health`.
 
-The suite is the paired profile **`dsh-lazygit` 0.2.x + `dsh-lazyvim`**, both selected.
+The primary bundle is **`dsh-lazyvim`**; **`dsh-lazygit` 0.2.x** is an optional
+companion, not a required dependency. With both installed and selected,
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
-capsule; it does not add a fifth guide entry or activate another bundle's row.
-`dsh-lazygit` remains usable alone. Neovim (Linux x64/arm64), fzf, fd,
+capsule; without dsh-lazygit it contributes its own LazyVim Start-guide card.
+It never mounts another bundle's row. `dsh-lazygit` remains usable alone as the
+Git-only plugin. Neovim (Linux x64/arm64), fzf, fd,
 rust-analyzer, the LazyVim core and the declared extra plugins are bundled and
 pinned. rustc/cargo and a C compiler stay host prerequisites. Optional language tools
 are shown through LazyVim's own health; the first open must not send the user
@@ -129,12 +131,14 @@ Add a row the first time a task makes you read a file twice.
 
 - **The core terminal owns the terminal.** Do not add a custom terminal view,
   xterm dependency, window holds or reconnect loop.
-- **Guide-card composition:** the suite is the paired profile; dsh-lazyvim
-  replaces dsh-lazygit's guide-entry slot with one capsule. Do not add a fifth
-  guide entry. The capsule uses the V plaque for LazyVim and takes the G plaque
-  from dsh-lazygit's guide registration for its Lazygit half. It keeps only the
-  LazyVim settings gear; the paired Lazygit info is reachable from the LazyVim
-  settings page, not as a guide-side info button.
+- **Guide-card composition:** `dsh-lazyvim` is standalone. With `dsh-lazygit`
+  present, the LazyVim tab registers no guide entry of its own and replaces the
+  dsh-lazygit guide entry with one LazyVim | Lazygit capsule. Without it, the
+  tab contributes its own LazyVim Start-guide entry (see `needsOwnGuideEntry`
+  in `src/client/guide-seat.js`). Never show both LazyVim cards at once. The
+  capsule uses the V plaque and keeps the LazyVim settings gear; its Lazygit
+  half takes the G plaque from dsh-lazygit's guide registration and keeps the
+  paired Lazygit info reachable from settings, not as a guide-side info button.
 - **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
   serves images only; the regular Nerd Font is on the Host route.
 - **dsh-plugin.org resolves the npm entry through the GitHub mirror.** The hub
@@ -164,9 +168,9 @@ Add a row the first time a task makes you read a file twice.
   keeps a backup and preserves an existing `.git`. Dotfile repositories mirror
   the config root and need the user's git credentials. Imported config runs Lua.
 - **Settings use the guide gear, not a fifth guide entry.** A new
-  `lazyvim-settings` tab kind and the gear inside the existing LazyVim | Lazygit
-  capsule open the right-sidebar settings page. Do not add a Vim-startup info
-  float back.
+  `lazyvim-settings` tab kind and the gear inside the existing LazyVim
+  Start-guide card (standalone or combined) open the right-sidebar settings
+  page. Do not add a Vim-startup info float back.
 - **Editor selection is a composer input control.** Register it in
   `conversation.input.right`, inside the composer card, so it hides with the
   composer. Do not put it in `conversation.composer.dock`: that seat is ambient
@@ -219,10 +223,10 @@ npm run check
 npm run health   # live Session profile; release gate
 ```
 
-Install the local checkout through the DSH plugin manager and select both
-dsh-lazygit and dsh-lazyvim. The Web client needs a page refresh after a new
-client bundle is installed. Details and the smoke checklist live in
-`AGENTS.d/deployment.md`.
+Install the local `dsh-lazyvim` checkout through the DSH plugin manager; add
+`dsh-lazygit` only when the Lazygit half is wanted. The Web client needs a page
+refresh after a new client bundle or plugin enable/disable is installed.
+Details and the smoke checklist live in `AGENTS.d/deployment.md`.
 
 ## House rule: keep this file small
 

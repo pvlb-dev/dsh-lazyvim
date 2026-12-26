@@ -1,9 +1,10 @@
 # Bundle patch: mount the Host half. The Client half is declared in package.json
 # under dsh.client and loaded for Web profiles by the DSH client loader.
 #
-# dsh-lazyvim is the suite layer for the paired profile. It deliberately does
-# not insert a dsh-lazygit row: the profile selects both bundles, and this
-# layer replaces the existing dsh-lazygit guide entry with the lazy line.
+# dsh-lazyvim works on its own. It deliberately does not insert a dsh-lazygit
+# row: when the profile also selects that bundle, the client replaces its guide
+# entry with the combined lazy line; otherwise dsh-lazyvim contributes its own
+# LazyVim Start-guide entry.
 - insert:
     - id: dsh-lazyvim
       name: dsh-lazyvim

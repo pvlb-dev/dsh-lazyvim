@@ -41,10 +41,11 @@ editor-selection link. **Master:** `0.3.0` (unreleased) adds the renamed
 The `master package` badge follows `master`; see [Releases](#releases) for the
 registry/npm state and maintainer approval.
 
-The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
-editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
-provider and its pinned binary. The core terminal owns the renderer, window
-holds, reconnect and cleanup.
+The Start guide gets one **LazyVim** card. With the existing
+[dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit) provider also
+installed and selected, the same card gains its Lazygit half and uses that
+provider's pinned binary. The core terminal owns the renderer, window holds,
+reconnect and cleanup.
 
 The agent contract is [`AGENTS.md`](AGENTS.md).
 
@@ -52,7 +53,7 @@ The agent contract is [`AGENTS.md`](AGENTS.md).
 
 | piece | what it is |
 |---|---|
-| **Capsule** | One combined Start-guide card for LazyVim and Lazygit, with the V plaque, the G plaque from dsh-lazygit and one settings gear. |
+| **Capsule** | One Start-guide card for LazyVim with the V plaque and settings gear. Installing dsh-lazygit adds the Lazygit half and its G plaque to the same card. |
 | **Editor** | Neovim 0.13.0 and LazyVim in the existing core terminal, with the starter, extras and bundled tools. |
 | **Shared buffers** | Session-scoped RPC tools for reading, previewing, revealing, editing and driving the real editor. |
 | **Composer** | **Attach** inside the composer's tool row quotes the current visual selection as an atomic quote. |
@@ -78,11 +79,11 @@ The agent contract is [`AGENTS.md`](AGENTS.md).
   compatibility reference.
 - Linux x64 or arm64 for the bundled Neovim 0.13.0. Another POSIX platform can
   fall back to a compatible `nvim` on `PATH` (0.11.2 or newer).
-- **dsh-lazygit** 0.2.x installed and selected alongside this bundle. The
-  LazyVim profile is the pair; the combined capsule reuses its G plaque and
-  keeps the paired **Lazygit info** tab reachable from LazyVim settings.
-  dsh-lazyvim does not silently activate another bundle's row. dsh-lazygit
-  remains usable alone.
+- **dsh-lazygit** 0.2.x is optional. Installed and selected, it adds the Lazygit
+  half to the Start-guide card, reuses its G plaque and keeps the paired
+  **Lazygit info** tab reachable from LazyVim settings. Without it, LazyVim
+  gets its own Start-guide card and runs on its own. dsh-lazyvim does not
+  silently activate another bundle's row; dsh-lazygit remains usable alone.
 - No separate browser Nerd Font installation. The bundle serves
   JetBrainsMono Nerd Font and sets DSH's terminal font to it by default. DSH's
   terminal font is a global setting; a profile that explicitly chose another
@@ -98,33 +99,38 @@ The agent contract is [`AGENTS.md`](AGENTS.md).
 
 ## Install
 
-The LazyVim profile is the pair **dsh-lazygit + dsh-lazyvim**; install and select
-both. Selecting only dsh-lazyvim gives you the `lazyvim` tab type but no
-Start-guide seat, because that seat belongs to dsh-lazygit's guide entry.
-
-Install both plugins from npmjs in one command:
+Install LazyVim from npmjs:
 
 ```bash
-dsh plugin --profile web add dsh-lazygit dsh-lazyvim
+dsh plugin --profile web add dsh-lazyvim
+```
+
+`dsh-lazygit` is optional. If you also want the Lazygit half of the guide card,
+install and select it too:
+
+```bash
+dsh plugin --profile web add dsh-lazygit
 ```
 
 ### Local development
 
 <details>
-<summary><b>Build both checkouts and add them locally</b></summary>
+<summary><b>Build the checkouts and add them locally</b></summary>
 
 <br>
 
 ```bash
-cd ~/Projects/dsh-lazygit && npm ci && npm run build
 cd ~/Projects/dsh-lazyvim && npm ci && npm run build
+cd ~/Projects/dsh-lazygit && npm ci && npm run build  # optional Lazygit half
 ```
 
-Use **Plugins → Add plugin** or `plugin_manager` with each absolute directory.
+Use **Plugins → Add plugin** or `plugin_manager` with the absolute directory.
+The dsh-lazygit checkout is optional and only needed for the Lazygit half.
 
 </details>
 
-Reload the DSH Web page after installing.
+Reload the DSH Web page after installing or after enabling/disabling either
+plugin; the running client can keep the old Start-guide card until then.
 
 The package pins Neovim 0.13.0 for Linux x64/arm64 and carries a preinstalled
 LazyVim core and extras plugin set, plus fzf, fd and rust-analyzer binaries. On
@@ -151,8 +157,9 @@ opens the workspace, so LazyVim's file explorer is visible immediately. The
 terminal survives tab and Session switches and page reloads while Neovim lives;
 closing it ends the process and unlinks the Session socket lazily.
 
-With both bundles selected, the Lazygit half opens the dsh-lazygit provider.
-dsh-lazygit alone keeps its normal standalone card.
+If dsh-lazygit is installed and selected, the Lazygit half opens that provider.
+Otherwise the LazyVim card opens the editor on its own. dsh-lazygit alone keeps
+its normal standalone card.
 
 The starter options enable line wrap with the `+++` wrapped-line marker, mouse
 support, and spaces with two-space indentation; Python's recommended four-space
@@ -176,14 +183,14 @@ reported as warnings; errors are reserved for actionable plugin problems.
 
 ## Settings and project info
 
-The gear at the end of the LazyVim | Lazygit guide card opens **LazyVim
-settings** in the right sidebar. The Lazygit half uses the G plaque that
-dsh-lazygit registers. The capsule has no separate info button; the settings
-page also opens the paired **Lazygit info** tab. The LazyVim settings tab
-carries an always-visible **About dsh-lazyvim** section: what the bundle is and
-can do, links to LazyVim, Neovim and this project, a clear notice that this is
-not the LazyVim/Neovim project, and license links. Nothing is shown in Vim at
-startup.
+The gear at the end of the LazyVim guide card opens **LazyVim settings** in the
+right sidebar. If dsh-lazygit is present, the same card gains its Lazygit half
+using the G plaque that dsh-lazygit registers, and the settings page also opens
+the paired **Lazygit info** tab. The capsule has no separate info button. The
+LazyVim settings tab carries an always-visible **About dsh-lazyvim** section:
+what the bundle is and can do, links to LazyVim, Neovim and this project, a
+clear notice that this is not the LazyVim/Neovim project, and license links.
+Nothing is shown in Vim at startup.
 
 The settings tab lets you:
 - **Export config** as `dsh-lazyvim-config.tar.gz` (the config folder without

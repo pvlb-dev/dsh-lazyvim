@@ -11,11 +11,19 @@ import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
 import { loadEditorStatus, loadSelection, selectionSummary, watchEditorStatus } from '../src/client/selection.js'
+import { needsOwnGuideEntry } from '../src/client/guide-seat.js'
 import { createStarter } from '../src/host/starter.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
 
 const PACKAGE_ROOT = new URL('../', import.meta.url).pathname
+
+test('LazyVim contributes its own guide entry only without dsh-lazygit', () => {
+  assert.equal(needsOwnGuideEntry([]), true)
+  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazygit', kind: 'lazygit' }]), false)
+  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazygit', kind: 'terminal' }]), false)
+  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazyvim', kind: 'lazyvim' }]), true)
+})
 
 test('parseNvimVersion accepts real Neovim output', () => {
   assert.deepEqual(parseNvimVersion('NVIM v0.13.0\nBuild type: Release'), {

@@ -3,14 +3,15 @@
 LazyVim in DeepSeek Harness's existing core terminal, with the agent linked to
 the same editor.
 
-The Start guide shows one **LazyVim | Lazygit** capsule. Selecting LazyVim
-opens a normal core terminal in the Session workspace, starts Neovim with the
-isolated `dsh-lazyvim` profile and names the tab LazyVim. Lazygit remains
-provided by the installed dsh-lazygit bundle. The LazyVim profile is the pair
-of both bundles; dsh-lazyvim does not replace the core terminal. The capsule
-shows the V plaque for LazyVim, reuses the G plaque registered by dsh-lazygit
-for the Lazygit half and ends with the LazyVim settings gear. The settings page
-also opens the paired **Lazygit info** tab.
+The Start guide shows one **LazyVim** card. Selecting LazyVim opens a normal
+core terminal in the Session workspace, starts Neovim with the isolated
+`dsh-lazyvim` profile and names the tab LazyVim. With dsh-lazygit also installed
+and selected, the same card gains a **Lazygit** half that uses that bundle's
+provider and pinned binary. Without it, the LazyVim card stands alone;
+dsh-lazyvim does not replace the core terminal. The card shows the V plaque
+and ends with the LazyVim settings gear. When dsh-lazygit is present it reuses
+the G plaque registered by dsh-lazygit and the settings page opens the paired
+**Lazygit info** tab.
 
 ## What is included
 
@@ -47,13 +48,13 @@ JetBrainsMono Nerd Font is bundled and selected through DSH's global terminal
 font setting; LazyVim's own `:checkhealth` reports missing optional language
 tooling.
 
-The bundled profile needs dsh-lazygit 0.2.x installed and selected. See the
-README for the local install and first-run notes.
+dsh-lazygit 0.2.x is optional and only adds the Lazygit half. See the README
+for the local install and first-run notes.
 
 
 ## Settings and project info
 
-The gear in the LazyVim | Lazygit guide capsule opens the LazyVim settings tab:
+The gear in the LazyVim guide card opens the LazyVim settings tab:
 export/import the LazyVim config as `dsh-lazyvim-config.tar.gz` (with a backup
 kept), back up or restore the config through an optional dotfiles repository, and
 read an always-visible About section with the project links, non-affiliation
