@@ -28,10 +28,13 @@ also opens the paired **Lazygit info** tab.
   style is disabled).
 - Agent tools `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec` and
   `vim_keysend` over the Session's Neovim RPC socket; the Vim tools may also
-  address the live LazyVim config root. `lazyvim_health` runs LazyHealth and
-  returns a filtered core/warning report. `vim_show` opens a real buffer in a new tab and marks
-  a range; it can start LazyVim in a core terminal when none is live. `vim_notify`
-  stays the non-intrusive floating preview.
+  address the live LazyVim config root. `vim_read`, `vim_notify` and `vim_show`
+  are read-only: the first reads editor state, the second previews without
+  moving focus, and the third opens the real file in a new tab. `vim_edit`
+  changes only the buffer and never saves. `vim_exec` and `vim_keysend` are
+  read/write and can save, quit, run a shell or drive any keyboard interaction.
+  `lazyvim_health` runs LazyHealth and returns a filtered core/warning report;
+  `vim_show` can start LazyVim in a core terminal when none is live.
 - A composer control that attaches the current live visual selection as a
   quote through the public input action face; it is not an agent tool.
 

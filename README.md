@@ -186,12 +186,12 @@ The agent has these tools in the Session's own editor:
 
 | tool | what it does |
 |---|---|
-| `vim_read` | Active file, cursor, visual selection and bounded LSP diagnostics. Reads the live selection without changing the buffer. |
+| `vim_read` | Read-only: active file, cursor, visual selection and bounded LSP diagnostics. Reads the live selection without changing the buffer. |
 | `vim_notify` | Read-only floating preview of a file or line range without changing the active buffer, cursor, selection or unsaved state. |
-| `vim_show` | Opens the real file at a line/range in a **new tab** (even when already visible), leaving the current tab, cursor and unsaved state untouched; moves the cursor, marks the range and intentionally leaves visual/insert mode. It never edits text. If no editor is live, it starts LazyVim in a new core terminal tab when the Web client is open. |
-| `vim_edit` | Replaces an inclusive line range in the target buffer, never saving to disk. The change is undoable in Neovim. Review and save it there. |
-| `vim_exec` | Runs an Ex command in the live editor and returns bounded output/errors. It can save, quit, run a shell and open plugin UIs; use it only for explicit user requests. It intentionally lifts the default never-save boundary. |
-| `vim_keysend` | Sends actual keys (Neovim key notation) for UI-only flows such as the LazyVim dashboard, Lazy, Mason and dialogs. Mappings and the current mode apply; prefer `vim_exec` when an Ex equivalent exists. |
+| `vim_show` | Read-only real-file reveal: opens the file at a line/range in a **new tab** (even when already visible). The previous tab, cursor and unsaved state stay untouched; in the new tab it moves the cursor, marks the range and intentionally leaves visual/insert mode. It never edits text or saves. If no editor is live, it starts LazyVim in a new core terminal tab when the Web client is open. |
+| `vim_edit` | Read/write buffer edit: replaces an inclusive line range, undoable in Neovim, never saving to disk. |
+| `vim_exec` | Read/write Ex command: runs an Ex command or multi-line Ex script and returns bounded output/errors. It can save, quit, run a shell and open plugin UIs. |
+| `vim_keysend` | Read/write key input: sends actual keys in Neovim key notation; mappings and the current mode apply. It can drive any keyboard interaction. |
 | `lazyvim_health` | Runs `:LazyHealth`, captures the health buffer and returns core pass/fail, warning/error totals, non-OK sections and notable findings. The full multi-thousand-line buffer is not returned; pass `section` for one section's details. |
 
 All tools are scoped to the calling Session and its workspace; the Vim tools

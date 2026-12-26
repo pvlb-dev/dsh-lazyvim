@@ -139,13 +139,14 @@ Add a row the first time a task makes you read a file twice.
   serves images only; the regular Nerd Font is on the Host route.
 - **Seeding never overwrites.** New starter defaults apply only to fresh
   profiles; merge them into an existing profile by hand.
-- **`vim_notify` is read-only.** It must preserve the active buffer, cursor,
-  visual selection and unsaved state; keep the real-Neovim tests.
-- **`vim_exec` is a real command tool.** Ex commands can save, quit, run a shell
-  and open plugin UIs. Use it only for explicit user requests and tell the user
-  about writes/quits; it lifts the default never-save guarantee.
-- **`vim_keysend` sends real keys.** It is for UI-only flows; mappings and mode
-  apply. Prefer `vim_exec` when an unambiguous Ex command exists.
+- **The editor tools are capability-based, not permission-gated.** `vim_read`,
+  `vim_notify`, `vim_show` and `lazyvim_health` are read-only; `vim_edit` changes
+  only the buffer and never saves; `vim_exec` and `vim_keysend` are read/write
+  and can save, quit, run a shell, open plugin UIs and drive any keyboard
+  interaction. Do not add explicit-user-request or UI-only restrictions; the
+  operator rejected that wording. `vim_notify` is the non-intrusive floating
+  preview and `vim_show` the real-file reveal in a new tab; both never edit text
+  or save. Keep the real-Neovim tests.
 - **The live config root is trusted.** `~/.config/dsh-lazyvim` is accepted by
   the Vim tools in addition to the Session workspace; the repo starter remains
   the template for new profiles and seeding never overwrites.

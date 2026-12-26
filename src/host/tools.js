@@ -277,7 +277,7 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     },
     {
       name: 'vim_read',
-      description: 'Read the Session\'s live LazyVim editor: active file, cursor, visual selection and LSP diagnostics. Use when the user refers to what they see or selected. It never changes the editor.',
+      description: 'Read the Session\'s live LazyVim editor: active file, cursor, visual selection and LSP diagnostics. This is read-only and never changes the editor. Use when the user refers to what they see or selected.',
       parameters: { type: 'object', additionalProperties: false, properties: {} },
       output: OUTPUT,
       timeoutMs: 10_000,
@@ -316,7 +316,7 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     },
     {
       name: 'vim_show',
-      description: 'Show a file and line range in the Session\'s LazyVim editor in a new tab: the current tab, window, cursor and unsaved buffer state stay untouched. Put the cursor at the line and highlight the range. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. This intentionally changes focus and leaves visual/insert mode; it never changes buffer text or saves. Use vim_notify for a non-intrusive floating preview.',
+      description: 'Show a file and line range in the Session\'s LazyVim editor in a new tab. This is read-only: it never changes buffer text or saves. It always uses a fresh tab, so the previous tab, window, cursor and unsaved state stay as they were; in the new tab it moves the cursor to the line, highlights the range and leaves visual/insert mode. If no editor is live, starts LazyVim in a new core terminal tab when the Web client is open. Use vim_notify for a non-intrusive floating preview.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -354,7 +354,7 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     },
     {
       name: 'vim_exec',
-      description: 'Run an Ex command in the Session\'s live LazyVim editor and return bounded output. This is a real command tool: it can change buffers, save, quit, run a shell and open plugin UIs such as :Lazy, :Mason and :checkhealth. Use only when the user explicitly asks for that action; tell the user about writes and quits. It lifts the default never-save boundary. Use vim_keysend for UI-only flows and vim_exec only when an unambiguous Ex command exists.',
+      description: 'Run an Ex command or multi-line Ex script in the Session\'s live LazyVim editor and return bounded output/errors. This is a read/write tool: it can change buffers, save, quit, run a shell and open plugin UIs such as :Lazy, :Mason and :checkhealth. Requires a live editor.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -375,7 +375,7 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     },
     {
       name: 'vim_keysend',
-      description: 'Send actual keys to the Session\'s live LazyVim editor. Uses Neovim key notation and applies the current mode and mappings; this is for UI-only flows without an Ex equivalent such as the LazyVim dashboard, Lazy, Mason and dialogs. Prefer vim_exec for unambiguous Ex commands. Follow with vim_read to verify. Requires a live editor.',
+      description: 'Send actual keys to the Session\'s live LazyVim editor. Uses Neovim key notation; mappings and the current mode apply. This is a read/write tool: keys can change buffers and editor state, and can drive any keyboard interaction. Requires a live editor.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -396,7 +396,7 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     },
     {
       name: 'vim_edit',
-      description: 'Replace an inclusive line range in a file in the Session\'s live LazyVim editor. The edit is applied to the buffer, undoable with Neovim\'s undo, and is not saved; the user must review and save. Returns a diff.',
+      description: 'Edit an inclusive line range in a file in the Session\'s live LazyVim editor. This is a read/write buffer change: it is applied to the buffer, undoable with Neovim\'s undo, and is not saved to disk. Returns a diff.',
       parameters: {
         type: 'object',
         additionalProperties: false,
@@ -435,11 +435,8 @@ export function registerTools(scope, { paths, starter, packageRoot }) {
     text: [
       'The Session can have a live LazyVim/Neovim editor.',
       'lazyvim_health runs :LazyHealth and returns a filtered diagnostic: core pass/fail, warning/error totals, non-OK sections and notable findings. Use it before installing or fixing language tooling; it may load all LazyVim plugins and needs a live editor.',
-      'Use vim_read when the user refers to the file or selection they are looking at; it reads that editor, not a generic file.',
-      'vim_notify creates a read-only preview without moving the active buffer or selection. Use vim_show when you want the person to look at a specific place: it opens that file in a new tab in the real editor (leaving the current tab untouched), moves the cursor and highlights the range, intentionally leaving visual/insert mode. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
-      'vim_edit applies an explicit line-range change to the buffer and does not save. Tell the user that the change is unsaved and can be reviewed and undone in Neovim.',
-      'vim_exec runs an Ex command in the live editor and returns bounded output. It can save, quit, run shell commands and open plugin UIs; use it only when the user explicitly asked for that action, and tell the user about writes or quits. It lifts the normal never-save guarantee.',
-      'vim_keysend sends real keys for UI-only flows such as the LazyVim dashboard, Lazy, Mason and dialogs; mappings and the current mode apply. Prefer vim_exec when an unambiguous Ex command exists, and follow with vim_read to verify.',
+      'vim_read, vim_notify and vim_show are read-only. vim_read reports the current file, cursor, visual selection and LSP diagnostics; use it when the user refers to what they see or selected. vim_notify makes a floating preview without moving the active buffer or selection; use it for a non-intrusive preview. vim_show opens the real file in a new tab, moves the cursor, highlights the range and intentionally leaves visual/insert mode; use it when the person should look at the real file. If no editor is live, vim_show starts LazyVim in a new core terminal tab when the Web client is open.',
+      'vim_edit changes an explicit line range in the buffer but does not save; it is undoable in Neovim. vim_exec runs an Ex command or multi-line Ex script and returns bounded output; vim_keysend sends actual keys with the current mode and mappings. vim_edit, vim_exec and vim_keysend are read/write tools; vim_exec and vim_keysend can save, quit, run a shell, open plugin UIs and drive any keyboard interaction.',
       'vim_read, vim_notify, vim_show and vim_edit may also read or edit the live config root (~/.config/dsh-lazyvim) outside the Session workspace; the starter in the repo remains the template for new profiles.',
       'These tools are scoped to this Session and its workspace; a second Session must not reach this editor.',
     ].join(' '),

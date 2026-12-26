@@ -27,9 +27,14 @@ Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
   Zwei-Space-Einrückung (Pythons empfohlener Vier-Space-Stil ist aus).
 - Agentenwerkzeuge `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`
   und `vim_keysend` über den RPC-Socket der Session; die Vim-Tools dürfen auch
-  den Live-Config-Root ansprechen. `vim_show` öffnet einen echten Buffer in einem neuen Tab und
-  markiert einen Bereich; ohne laufenden Editor startet es LazyVim in einem
-  Core-Terminal. `vim_notify` bleibt die nicht-eingreifende Floating-Vorschau.
+  den Live-Config-Root ansprechen. `vim_read`, `vim_notify` und `vim_show` sind
+  read-only: Das erste liest den Editorzustand, das zweite zeigt eine Vorschau
+  ohne Fokuswechsel, das dritte öffnet die echte Datei in einem neuen Tab.
+  `vim_edit` ändert nur den Buffer und speichert nie. `vim_exec` und
+  `vim_keysend` sind read/write und können speichern, beenden, eine Shell
+  ausführen oder jede Tastatureingabe fahren. `lazyvim_health` führt LazyHealth
+  aus und liefert einen gefilterten Kern-/Warnungsbericht; ohne laufenden
+  Editor kann `vim_show` LazyVim in einem Core-Terminal starten.
 - Ein Composer-Control, das die aktuelle visuelle Auswahl als Quote über die
   öffentliche Input-Action-Fläche einfügt; es ist kein Agentenwerkzeug.
 
