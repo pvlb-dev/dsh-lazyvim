@@ -8,7 +8,10 @@
 
 **LazyVim in the DSH core terminal. The Session's editor and the agent share the same live buffers.**
 
-[Forgejo](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim) · [Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Settings](#settings-and-project-info) · [Development](#development)
+<a href="https://git.pvlb.dev/dsh-plugins/dsh-lazyvim"><img src="https://pvlb.dev/static/img/favicon.svg" width="16" height="16" alt="" /> Home repo - https://git.pvlb.dev/dsh-plugins/dsh-lazyvim</a><br>
+<small>GitHub mirror: <a href="https://github.com/pvlb-dev/dsh-lazyvim" target="_blank" rel="noreferrer">https://github.com/pvlb-dev/dsh-lazyvim</a></small>
+
+[Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Settings](#settings-and-project-info) · [Development](#development)
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-8b5cf6?style=flat-square)](LICENSE)
 [![master package](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.pvlb.dev%2Fdsh-plugins%2Fdsh-lazyvim%2Fraw%2Fbranch%2Fmaster%2Fpackage.json&query=%24.version&label=master%20package&color=f04e6e&style=flat-square)](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases)
