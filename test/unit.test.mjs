@@ -25,6 +25,16 @@ test('LazyVim contributes its own guide entry only without dsh-lazygit', () => {
   assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazyvim', kind: 'lazyvim' }]), true)
 })
 
+test('dsh-lazygit is a dependency and dsh-lazyvim mounts its Host row', () => {
+  const manifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'))
+  assert.equal(manifest.peerDependencies?.['dsh-lazygit'], undefined)
+  assert.equal(manifest.peerDependenciesMeta?.['dsh-lazygit'], undefined)
+  assert.ok(manifest.dependencies?.['dsh-lazygit'], 'dsh-lazygit must be a regular dependency')
+  const patch = readFileSync(join(PACKAGE_ROOT, 'cordis.patch.yml'), 'utf8')
+  assert.match(patch, /- id: dsh-lazygit\n\s+name: dsh-lazygit/u)
+  assert.match(patch, /- id: dsh-lazyvim\n\s+name: dsh-lazyvim/u)
+})
+
 test('parseNvimVersion accepts real Neovim output', () => {
   assert.deepEqual(parseNvimVersion('NVIM v0.13.0\nBuild type: Release'), {
     major: 0,

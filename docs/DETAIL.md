@@ -3,18 +3,22 @@
 LazyVim in DeepSeek Harness's existing core terminal, with the agent linked to
 the same editor.
 
-The Start guide shows one **LazyVim** card. Selecting LazyVim opens a normal
-core terminal in the Session workspace, starts Neovim with the isolated
-`dsh-lazyvim` profile and names the tab LazyVim. With dsh-lazygit also installed
-and selected, the same card gains a **Lazygit** half that uses that bundle's
-provider and pinned binary. Without it, the LazyVim card stands alone;
-dsh-lazyvim does not replace the core terminal. The card shows the V plaque
-and ends with the LazyVim settings gear. When dsh-lazygit is present it reuses
-the G plaque registered by dsh-lazygit and the settings page opens the paired
-**Lazygit info** tab.
+The Start guide shows one **LazyVim | Lazygit** capsule. `dsh-lazygit` 0.2.x is a
+package dependency, so installing `dsh-lazyvim` mounts its provider and pinned
+Lazygit binary without a second plugin install. Selecting LazyVim opens a
+normal core terminal in the Session workspace, starts Neovim with the isolated
+`dsh-lazyvim` profile and names the tab LazyVim; the Lazygit half opens the
+included provider. If the dsh-lazygit plugin row is disabled, the LazyVim card
+stands alone. dsh-lazyvim does not replace the core terminal. The card shows
+the V plaque and ends with the LazyVim settings gear; it uses the G plaque
+registered by dsh-lazygit and the settings page opens the paired **Lazygit
+info** tab.
 
 ## What is included
 
+- `dsh-lazygit` 0.2.x as a package dependency: its Lazygit provider, G plaque,
+  pinned binary and info tab. The standalone dsh-lazygit bundle remains usable
+  for a Git-only profile.
 - Neovim 0.13.0, pinned for Linux x64 and arm64, with archive and binary
   checksums. A compatible system `nvim` is the fallback.
 - The pinned LazyVim starter, core and default extra plugins. The language
@@ -48,8 +52,8 @@ JetBrainsMono Nerd Font is bundled and selected through DSH's global terminal
 font setting; LazyVim's own `:checkhealth` reports missing optional language
 tooling.
 
-dsh-lazygit 0.2.x is optional and only adds the Lazygit half. See the README
-for the local install and first-run notes.
+`dsh-lazygit` is delivered as a package dependency; users do not install it
+separately. See the README for the local install and first-run notes.
 
 
 ## Settings and project info

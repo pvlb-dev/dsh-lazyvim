@@ -41,16 +41,9 @@
     "node": ">=24.9.0",
     "dsh": ">=0.2.2-rc.5 <0.4.0-0"
   },
-  "peerDependencies": {
-    "dsh-lazygit": ">=0.2.0 <0.3.0"
-  },
-  "peerDependenciesMeta": {
-    "dsh-lazygit": {
-      "optional": true
-    }
-  },
   "dependencies": {
     "@msgpack/msgpack": "^3.1.2",
+    "dsh-lazygit": ">=0.2.0 <0.3.0",
     "tar": "^7.5.1"
   },
   "devDependencies": {

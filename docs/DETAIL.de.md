@@ -3,18 +3,22 @@
 LazyVim im vorhandenen Core-Terminal von DeepSeek Harness, mit dem Agenten am
 selben Editor.
 
-Die Startleiste zeigt eine **LazyVim**-Karte. LazyVim öffnet ein normales
-Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten Profil
-`dsh-lazyvim` und benennt den Tab in LazyVim um. Ist dsh-lazygit zusätzlich
-installiert und selektiert, bekommt dieselbe Karte eine **Lazygit**-Hälfte mit
-dem Provider und dem gepinnten Binary dieses Bundles. Ohne dsh-lazygit steht
-die LazyVim-Karte allein; dsh-lazyvim ersetzt nicht das Core-Terminal. Die
-Karte zeigt die V-Plakette und endet mit dem LazyVim-Einstellungs-Zahnrad. Mit
-dsh-lazygit nutzt sie die dort registrierte G-Plakette, und über die
-Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
+Die Startleiste zeigt eine **LazyVim | Lazygit**-Kapsel. `dsh-lazygit` 0.2.x ist
+eine Paketabhängigkeit; `dsh-lazyvim` bringt Provider und gepinntes
+Lazygit-Binary mit, ohne eine zweite Plugin-Installation. LazyVim öffnet ein
+normales Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten
+Profil `dsh-lazyvim` und benennt den Tab in LazyVim um; die Lazygit-Hälfte
+öffnet den mitgelieferten Provider. Ist die dsh-lazygit-Plugin-Zeile
+deaktiviert, steht die LazyVim-Karte allein; dsh-lazyvim ersetzt nicht das
+Core-Terminal. Die Karte zeigt die V-Plakette und endet mit dem
+LazyVim-Einstellungs-Zahnrad; sie nutzt die registrierte G-Plakette und über
+die Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
 
 ## Enthalten
 
+- `dsh-lazygit` 0.2.x als Paketabhängigkeit: Lazygit-Provider, G-Plakette,
+  gepinntes Binary und Info-Tab. Das eigenständige dsh-lazygit-Bundle bleibt
+  für ein reines Git-Profil nutzbar.
 - Neovim 0.13.0, gepinnt für Linux x64 und arm64, mit Prüfsummen für Archiv und
   Binary. Ein kompatibles System-`nvim` ist der Fallback.
 - Der gepinnte LazyVim-Starter, der Kern und die Standard-Extra-Plugins. Profil
@@ -48,8 +52,8 @@ keine stillen Dateischreibvorgänge. JetBrainsMono Nerd Font wird mitgeliefert u
 Terminal-Schriftart-Einstellung gewählt. LazyVims eigenes `:checkhealth` meldet
 fehlende optionale Sprachwerkzeuge.
 
-dsh-lazygit 0.2.x ist optional und ergänzt nur die Lazygit-Hälfte. Installation
-und Erststart stehen im README.
+`dsh-lazygit` wird als Paketabhängigkeit mitgeliefert; Nutzer installieren es
+nicht separat. Installation und Erststart stehen im README.
 
 
 ## Einstellungen und Projektinfo

@@ -2,11 +2,12 @@
 
 ## 0.3.0 — unreleased
 
-- Make `dsh-lazyvim` standalone: when `dsh-lazygit` is absent it contributes
-  its own LazyVim Start-guide card; when `dsh-lazygit` is present it keeps the
-  combined LazyVim | Lazygit capsule. `dsh-lazygit` is now an optional
-  companion, and the one-command install is
-  `dsh plugin --profile web add dsh-lazyvim`.
+- Make `dsh-lazyvim` a one-package install: `dsh-lazygit` 0.2.x is now a regular
+  dependency and its Host row is mounted by `dsh-lazyvim`, so the combined
+  LazyVim | Lazygit capsule works without installing `dsh-lazygit` separately.
+  If its plugin row is disabled, a LazyVim-only fallback card keeps the editor
+  usable. The standalone `dsh-lazygit` bundle remains available for Git-only
+  profiles.
 - Rename the tools: the read-only floating preview `vim_show` is now
   `vim_notify`; the real-file reveal `vim_reveal` is now `vim_show`. Behavior
   and parameters are unchanged.
