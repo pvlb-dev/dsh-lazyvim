@@ -17,12 +17,14 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
   const [repo, setRepo] = useState('')
   const [branch, setBranch] = useState('main')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [feedback, setFeedback] = useState({ area: '', text: '', tone: '' })
   const fileInput = useRef(null)
+  const clearFeedback = () => setFeedback({ area: '', text: '', tone: '' })
+  const report = (area, text, tone) => setFeedback({ area, text, tone })
 
   const load = async () => {
     const response = await fetch(SETTINGS_PATH, { credentials: 'same-origin', cache: 'no-store' })
-    if (!response.ok) { setMessage(t('settingsUnavailable')); return }
+    if (!response.ok) { report('top', t('settingsUnavailable'), 'error'); return }
     const value = await readJson(response)
     setRepo(typeof value.dotfilesRepo === 'string' ? value.dotfilesRepo : '')
     setBranch(typeof value.dotfilesBranch === 'string' ? value.dotfilesBranch : 'main')
@@ -30,51 +32,51 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
   useEffect(() => { void load() }, [])
 
   const save = async (patch, success) => {
-    setBusy(true); setMessage('')
+    setBusy(true); clearFeedback()
     try {
       const response = await fetch(SETTINGS_PATH, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) })
       const value = await readJson(response)
-      if (!response.ok) { setMessage(typeof value.message === 'string' ? value.message : t('settingsFailed')); return }
-      setMessage(success)
-    } catch { setMessage(t('settingsFailed')) } finally { setBusy(false) }
+      if (!response.ok) { report('dotfiles', typeof value.message === 'string' ? value.message : t('settingsFailed'), 'error'); return }
+      report('dotfiles', success, 'success')
+    } catch { report('dotfiles', t('settingsFailed'), 'error') } finally { setBusy(false) }
   }
 
   const exportConfig = async () => {
-    setBusy(true); setMessage('')
+    setBusy(true); clearFeedback()
     try {
       const response = await fetch(EXPORT_PATH, { credentials: 'same-origin', cache: 'no-store' })
-      if (!response.ok) { setMessage(t('exportFailed')); return }
+      if (!response.ok) { report('config', t('exportFailed'), 'error'); return }
       const blob = await response.blob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url; a.download = 'dsh-lazyvim-config.tar.gz'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setMessage(t('exported'))
-    } catch { setMessage(t('exportFailed')) } finally { setBusy(false) }
+      report('config', t('exported'), 'success')
+    } catch { report('config', t('exportFailed'), 'error') } finally { setBusy(false) }
   }
 
   const importConfig = async (event) => {
     const file = event.target.files?.[0]
     event.target.value = ''
     if (file === undefined) return
-    setBusy(true); setMessage('')
+    setBusy(true); clearFeedback()
     try {
       const response = await fetch(IMPORT_PATH, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/gzip' }, body: await file.arrayBuffer() })
       const value = await readJson(response)
-      if (!response.ok) { setMessage(typeof value.message === 'string' ? value.message : t('importFailed')); return }
-      setMessage(t('imported'))
-    } catch { setMessage(t('importFailed')) } finally { setBusy(false) }
+      if (!response.ok) { report('config', typeof value.message === 'string' ? value.message : t('importFailed'), 'error'); return }
+      report('config', t('imported'), 'success')
+    } catch { report('config', t('importFailed'), 'error') } finally { setBusy(false) }
   }
 
   const dotfiles = async (path, success) => {
-    setBusy(true); setMessage('')
+    setBusy(true); clearFeedback()
     try {
       const response = await fetch(path, { method: 'POST', credentials: 'same-origin' })
       const value = await readJson(response)
-      if (!response.ok) { setMessage(typeof value.message === 'string' ? value.message : t('dotfilesFailed')); return }
-      if (value.changed === false) setMessage(t('dotfilesUnchanged'))
-      else setMessage(success)
-    } catch { setMessage(t('dotfilesFailed')) } finally { setBusy(false) }
+      if (!response.ok) { report('dotfiles', typeof value.message === 'string' ? value.message : t('dotfilesFailed'), 'error'); return }
+      if (value.changed === false) report('dotfiles', t('dotfilesUnchanged'), 'success')
+      else report('dotfiles', success, 'success')
+    } catch { report('dotfiles', t('dotfilesFailed'), 'error') } finally { setBusy(false) }
   }
 
   const saveRepo = () => { void save({ dotfilesRepo: repo, dotfilesBranch: branch }, t('settingsSaved')) }
@@ -82,6 +84,7 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
   return (
     <section className="dsh-lazyvim-settings" aria-busy={busy}>
       <h2 className="dsh-lazyvim-settings-title">{t('settings')}</h2>
+      {feedback.area === 'top' && <p className="dsh-lazyvim-settings-message" data-tone={feedback.tone} role="status" aria-live="polite">{feedback.text}</p>}
       <div className="dsh-lazyvim-settings-card">
         <h3>{t('configTitle')}</h3>
         <p className="dsh-lazyvim-settings-hint">{t('configHint')}</p>
@@ -90,6 +93,7 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
           <button type="button" disabled={busy} onClick={() => fileInput.current?.click()}>{t('importConfig')}</button>
           <input ref={fileInput} type="file" accept=".tar.gz,.tgz,application/gzip" hidden onChange={(event) => void importConfig(event)} />
         </div>
+        {feedback.area === 'config' && <p className="dsh-lazyvim-settings-message" data-tone={feedback.tone} role="status" aria-live="polite">{feedback.text}</p>}
         <p className="dsh-lazyvim-settings-warning">{t('importWarning')}</p>
       </div>
       <div className="dsh-lazyvim-settings-card">
@@ -102,6 +106,7 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
           <button type="button" disabled={busy} onClick={() => void dotfiles(DOTFILES_BACKUP_PATH, t('backedUp'))}>{t('backup')}</button>
           <button type="button" disabled={busy} onClick={() => void dotfiles(DOTFILES_RESTORE_PATH, t('restored'))}>{t('restore')}</button>
         </div>
+        {feedback.area === 'dotfiles' && <p className="dsh-lazyvim-settings-message" data-tone={feedback.tone} role="status" aria-live="polite">{feedback.text}</p>}
       </div>
       <div className="dsh-lazyvim-settings-card dsh-lazyvim-about">
         <h3>{t('aboutTitle')}</h3>
@@ -125,7 +130,6 @@ export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
           </div>
         </>}
       </div>
-      {message !== '' && <p className="dsh-lazyvim-settings-message" role="status">{message}</p>}
     </section>
   )
 }

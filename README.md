@@ -179,7 +179,8 @@ The settings tab lets you:
 
 Importing a config runs its Lua on the next LazyVim start. Only import archives
 and repositories you trust. The archive excludes plugin data; the dotfile repo
-is separate from the config's own `.git`.
+is separate from the config's own `.git`. Export, import and dotfiles actions
+report their result inline in their card.
 
 The agent has these tools in the Session's own editor:
 

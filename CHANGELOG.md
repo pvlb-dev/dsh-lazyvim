@@ -34,6 +34,9 @@
   dsh-lazygit peer requirement to 0.2.x.
 - Keep the combined guide capsule to the LazyVim settings gear; the paired
   Lazygit info tab is now reachable from the LazyVim settings page.
+- Show config export/import and dotfiles action results inline in their
+  settings card, with success/error tone; an imported config confirms that the
+  backup was kept and LazyVim needs a restart.
 - Disable Lazy.nvim's luarocks support in the seeded profile (the packaged
   plugins use none) and report known DSH terminal limitations — the missing
   Kitty graphics protocol and optional image/media tools — plus Lazy's

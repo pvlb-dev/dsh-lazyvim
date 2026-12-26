@@ -211,6 +211,8 @@
   font: inherit;
 }
 .dsh-lazyvim-settings-message { margin: 0; font-size: 12px; line-height: 1.5; color: var(--dsw-alias-label-secondary, inherit); }
+.dsh-lazyvim-settings-message[data-tone="success"] { color: var(--dsw-alias-state-success-primary, var(--dsw-alias-label-secondary, inherit)); }
+.dsh-lazyvim-settings-message[data-tone="error"] { color: var(--dsw-alias-state-error-primary, var(--dsw-alias-label-secondary, inherit)); }
 
 /* About section inside LazyVim settings. */
 .dsh-lazyvim-about p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--dsw-alias-label-secondary, inherit); }
