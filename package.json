@@ -31,7 +31,7 @@
   "homepage": "https://git.pvlb.dev/dsh-plugins/dsh-lazyvim#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://git.pvlb.dev/dsh-plugins/dsh-lazyvim.git"
+    "url": "git+https://github.com/pvlb-dev/dsh-lazyvim.git"
   },
   "bugs": {
     "url": "https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues"

@@ -7,7 +7,7 @@
 | org / repo | `dsh-plugins/dsh-lazyvim` |
 | origin | `git@git.pvlb.dev:dsh-plugins/dsh-lazyvim.git` |
 | knowledge repo | `git@git.pvlb.dev:agentic/dsh-lazyvim.git` |
-| package | `npm:dsh-lazyvim` (Forgejo registry + staged npmjs) |
+| package | `npm:dsh-lazyvim` (npmjs + pvlb.dev Forgejo registry) |
 
 **This file is a map, not the manual.** It carries the contract, the house
 rules, the trigger table and the traps that bite first.
@@ -137,6 +137,12 @@ Add a row the first time a task makes you read a file twice.
   settings page, not as a guide-side info button.
 - **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
   serves images only; the regular Nerd Font is on the Host route.
+- **dsh-plugin.org resolves the npm entry through the GitHub mirror.** The hub
+  crawls `github.com/pvlb-dev/dsh-lazyvim` (topic `dsh-plugin`, README listing
+  statement). Its in-app resolver only accepts the npm install command when the
+  package's `repository` resolves to that GitHub repo and the package has the
+  `dsh-plugin` keyword or `dsh` manifest. `homepage` and `bugs` may stay on
+  Forgejo.
 - **Seeding never overwrites.** New starter defaults apply only to fresh
   profiles; merge them into an existing profile by hand.
 - **The editor tools are capability-based, not permission-gated.** `vim_read`,

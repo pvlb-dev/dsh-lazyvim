@@ -298,6 +298,10 @@ preinstalled plugin set. `bin/nvim/` contains the pinned upstream builds and
 Maintainer notes live in the separate `agentic/dsh-lazyvim` repo, cloned as
 `AGENTS.d/`; they are internal-only and not needed to install or use the plugin.
 
+## DSH Plugin listing
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ## License
 
 Apache-2.0 for this plugin. Neovim, LazyVim/its plugin set and JetBrainsMono
