@@ -57,7 +57,6 @@ export function apply(ctx) {
     locale: LOCALE_NS,
     inject: () => ({
       getGuideIcon: (entryKind) => ctx.sidebarRightTabs.guide?.().find((entry) => entry.kind === entryKind)?.icon,
-      hasTab: (entryKind) => ctx.sidebarRightTabs.get?.(entryKind) !== undefined,
     }),
   }, LazyLine)), 'dsh-lazyvim: lazy line')
 
@@ -121,6 +120,9 @@ export function apply(ctx) {
     name: 'sidebar.right.pane.tab',
     key: SETTINGS_ID,
     locale: LOCALE_NS,
+    inject: () => ({
+      hasLazygitInfo: () => ctx.sidebarRightTabs.get?.('lazygit-info') !== undefined,
+    }),
   }, LazyVimSettings)), 'dsh-lazyvim: settings body')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({

@@ -9,7 +9,8 @@ Profil `dsh-lazyvim` und benennt den Tab in LazyVim um. Lazygit bleibt beim
 installierten dsh-lazygit-Bundle. Das LazyVim-Profil ist die Kombination beider
 Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal. Die Kapsel zeigt die
 V-Plakette für LazyVim, nutzt die von dsh-lazygit registrierte G-Plakette für
-die Lazygit-Hälfte und hält deren **Lazygit info**-Aktion erreichbar.
+die Lazygit-Hälfte und endet mit dem LazyVim-Einstellungs-Zahnrad. Über die
+Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
 
 ## Enthalten
 

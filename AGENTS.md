@@ -132,8 +132,9 @@ Add a row the first time a task makes you read a file twice.
 - **Guide-card composition:** the suite is the paired profile; dsh-lazyvim
   replaces dsh-lazygit's guide-entry slot with one capsule. Do not add a fifth
   guide entry. The capsule uses the V plaque for LazyVim and takes the G plaque
-  from dsh-lazygit's guide registration for its Lazygit half; keep the paired
-  Lazygit info action reachable.
+  from dsh-lazygit's guide registration for its Lazygit half. It keeps only the
+  LazyVim settings gear; the paired Lazygit info is reachable from the LazyVim
+  settings page, not as a guide-side info button.
 - **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
   serves images only; the regular Nerd Font is on the Host route.
 - **Seeding never overwrites.** New starter defaults apply only to fresh

@@ -11,7 +11,9 @@ async function readJson(response) {
   try { return await response.json() } catch { return {} }
 }
 
-export function LazyVimSettings({ t }) {
+export function LazyVimSettings({ t, useTabInfo, hasLazygitInfo }) {
+  const { tab } = useTabInfo()
+  const showLazygitInfo = hasLazygitInfo?.() === true
   const [repo, setRepo] = useState('')
   const [branch, setBranch] = useState('main')
   const [busy, setBusy] = useState(false)
@@ -116,6 +118,12 @@ export function LazyVimSettings({ t }) {
           <a href="https://github.com/LazyVim/LazyVim/blob/main/LICENSE" target="_blank" rel="noreferrer">LazyVim</a> ·{' '}
           <a href="https://github.com/neovim/neovim/blob/master/LICENSE.txt" target="_blank" rel="noreferrer">Neovim</a>
         </p>
+        {showLazygitInfo && <>
+          <p>{t('lazygitAbout')}</p>
+          <div className="dsh-lazyvim-settings-row">
+            <button type="button" onClick={() => tab.actions.openTab('lazygit-info')}>{t('lazygitInfo')}</button>
+          </div>
+        </>}
       </div>
       {message !== '' && <p className="dsh-lazyvim-settings-message" role="status">{message}</p>}
     </section>

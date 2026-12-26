@@ -9,7 +9,8 @@ isolated `dsh-lazyvim` profile and names the tab LazyVim. Lazygit remains
 provided by the installed dsh-lazygit bundle. The LazyVim profile is the pair
 of both bundles; dsh-lazyvim does not replace the core terminal. The capsule
 shows the V plaque for LazyVim, reuses the G plaque registered by dsh-lazygit
-for the Lazygit half and keeps its **Lazygit info** action reachable.
+for the Lazygit half and ends with the LazyVim settings gear. The settings page
+also opens the paired **Lazygit info** tab.
 
 ## What is included
 

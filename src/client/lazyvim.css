@@ -146,9 +146,8 @@
   color: var(--dsw-alias-label-tertiary, inherit);
 }
 
-/* LazyVim settings and the paired Lazygit info tab. */
-.dsh-lazyvim-gear,
-.dsh-lazyvim-info-button {
+/* LazyVim settings tab. */
+.dsh-lazyvim-gear {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -160,10 +159,8 @@
   color: var(--dsw-alias-label-secondary, inherit);
   cursor: pointer;
 }
-.dsh-lazyvim-gear:hover,
-.dsh-lazyvim-info-button:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12)); }
-.dsh-lazyvim-gear:focus-visible,
-.dsh-lazyvim-info-button:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, Highlight); outline-offset: -2px; }
+.dsh-lazyvim-gear:hover { background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12)); }
+.dsh-lazyvim-gear:focus-visible { outline: 2px solid var(--dsw-alias-state-business-primary, Highlight); outline-offset: -2px; }
 
 .dsh-lazyvim-settings {
   display: flex;

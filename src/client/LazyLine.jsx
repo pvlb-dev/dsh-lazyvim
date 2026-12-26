@@ -1,5 +1,5 @@
 /** The single Start-guide capsule that owns LazyVim and Lazygit. */
-import { InfoIcon, LazyVimMark, LazygitIcon, SettingsIcon } from './icons.jsx'
+import { LazyVimMark, LazygitIcon, SettingsIcon } from './icons.jsx'
 
 /**
  * @param {{
@@ -8,18 +8,16 @@ import { InfoIcon, LazyVimMark, LazygitIcon, SettingsIcon } from './icons.jsx'
  *   title?: string,
  *   description?: string,
  *   useTabInfo: Function,
- *   getGuideIcon?: (kind: string) => Function | undefined,
- *   hasTab?: (kind: string) => boolean
+ *   getGuideIcon?: (kind: string) => Function | undefined
  * }} props
  */
-export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon, hasTab }) {
+export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon }) {
   const { tab } = useTabInfo()
   const open = (provider) => tab.actions.openTab(provider, { replaceTab: true })
   const openSettings = () => tab.actions.openTab('lazyvim-settings')
   const gitTitle = title ?? t('lazygit')
   const gitDescription = description ?? t('gitTui')
   const GuideLazygitMark = getGuideIcon?.('lazygit')
-  const showLazygitInfo = hasTab?.('lazygit-info') === true
 
   return (
     <div className="dsh-lazyvim-line" data-sidebar-right-guide-entry={kind}>
@@ -49,17 +47,6 @@ export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon
           <span className="dsh-lazyvim-desc">{gitDescription}</span>
         </span>
       </button>
-      {showLazygitInfo && (
-        <button
-          type="button"
-          className="dsh-lazyvim-info-button"
-          aria-label={t('lazygitInfo')}
-          title={t('lazygitInfo')}
-          onClick={() => tab.actions.openTab('lazygit-info')}
-        >
-          <InfoIcon />
-        </button>
-      )}
       <button
         type="button"
         className="dsh-lazyvim-gear"

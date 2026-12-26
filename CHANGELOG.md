@@ -29,10 +29,11 @@
   **Attach** appears and disappears without a page reload.
 - Add the new plugin icon and README hero, and restyle the README around the
   co-editing workflow with package, DSH, Neovim and platform badges.
-- Put the carved V plaque in the LazyVim guide button, use the G plaque and
-  Lazygit info tab from dsh-lazygit 0.2.x in the combined capsule, and align
-  the asset layout with that package. Raise the dsh-lazygit peer requirement
-  to 0.2.x.
+- Put the carved V plaque in the LazyVim guide button, reuse the G plaque from
+  dsh-lazygit 0.2.x, and align the asset layout with that package. Raise the
+  dsh-lazygit peer requirement to 0.2.x.
+- Keep the combined guide capsule to the LazyVim settings gear; the paired
+  Lazygit info tab is now reachable from the LazyVim settings page.
 - Disable Lazy.nvim's luarocks support in the seeded profile (the packaged
   plugins use none) and report known DSH terminal limitations — the missing
   Kitty graphics protocol and optional image/media tools — plus Lazy's

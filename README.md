@@ -49,7 +49,7 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 
 | piece | what it is |
 |---|---|
-| **Capsule** | One combined Start-guide card for LazyVim and Lazygit, with the V plaque, the G plaque from dsh-lazygit, Lazygit info and the LazyVim settings gear. |
+| **Capsule** | One combined Start-guide card for LazyVim and Lazygit, with the V plaque, the G plaque from dsh-lazygit and one settings gear. |
 | **Editor** | Neovim 0.13.0 and LazyVim in the existing core terminal, with the starter, extras and bundled tools. |
 | **Shared buffers** | Session-scoped RPC tools for reading, previewing, revealing, editing and driving the real editor. |
 | **Composer** | **Attach** inside the composer's tool row quotes the current visual selection as an atomic quote. |
@@ -62,9 +62,10 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 - Linux x64 or arm64 for the bundled Neovim 0.13.0. Another POSIX platform can
   fall back to a compatible `nvim` on `PATH` (0.11.2 or newer).
 - **dsh-lazygit** 0.2.x installed and selected alongside this bundle. The
-  LazyVim profile is the pair; the combined capsule reuses its G plaque and keeps
-  its **Lazygit info** tab reachable. dsh-lazyvim does not silently activate
-  another bundle's row. dsh-lazygit remains usable alone.
+  LazyVim profile is the pair; the combined capsule reuses its G plaque and
+  keeps the paired **Lazygit info** tab reachable from LazyVim settings.
+  dsh-lazyvim does not silently activate another bundle's row. dsh-lazygit
+  remains usable alone.
 - No separate browser Nerd Font installation. The bundle serves
   JetBrainsMono Nerd Font and sets DSH's terminal font to it by default. DSH's
   terminal font is a global setting; a profile that explicitly chose another
@@ -159,11 +160,12 @@ reported as warnings; errors are reserved for actionable plugin problems.
 
 The gear at the end of the LazyVim | Lazygit guide card opens **LazyVim
 settings** in the right sidebar. The Lazygit half uses the G plaque that
-dsh-lazygit registers, and the **ⓘ** next to it opens the paired **Lazygit
-info** tab when dsh-lazygit provides it. The LazyVim settings tab also carries
-an always-visible **About dsh-lazyvim** section: what the bundle is and can do,
-links to LazyVim, Neovim and this project, a clear notice that this is not the
-LazyVim/Neovim project, and license links. Nothing is shown in Vim at startup.
+dsh-lazygit registers. The capsule has no separate info button; the settings
+page also opens the paired **Lazygit info** tab. The LazyVim settings tab
+carries an always-visible **About dsh-lazyvim** section: what the bundle is and
+can do, links to LazyVim, Neovim and this project, a clear notice that this is
+not the LazyVim/Neovim project, and license links. Nothing is shown in Vim at
+startup.
 
 The settings tab lets you:
 - **Export config** as `dsh-lazyvim-config.tar.gz` (the config folder without
