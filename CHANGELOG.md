@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-12-26
 
 - Make `dsh-lazyvim` self-contained: embed the dsh-lazygit Host/Client
   integration (0.2.2) and the pinned lazygit 0.69.0 binaries for Linux

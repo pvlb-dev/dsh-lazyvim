@@ -36,10 +36,9 @@ the same live buffers. You edit in the terminal you already have; the agent
 reads, reveals, changes and quotes from that exact editor over a Session-scoped
 Neovim RPC socket. No second editor, no custom terminal renderer, no tmux layer.
 
-**Latest release:** `0.2.0` is the current release with the composer
-editor-selection link. **Master:** `0.3.0` (unreleased) adds the renamed
-`vim_notify`/`vim_show` tools, the settings page, on-demand editor start and the
-embedded Lazygit half with lazygit 0.69.0.
+**Latest release:** `0.3.0` adds the renamed `vim_notify`/`vim_show` tools, the
+settings page, on-demand editor start and the embedded Lazygit half with
+lazygit 0.69.0. **Master:** tracks changes after `0.3.0`.
 The `master package` badge follows `master`; see [Releases](#releases) for the
 registry/npm state and maintainer approval.
 
