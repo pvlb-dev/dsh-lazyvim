@@ -21,8 +21,8 @@
   displaces the user's current tab or unsaved editing context.
 - Add `vim_exec` (bounded Ex command output/errors; can save/quit/shell) and
   `vim_keysend` (actual keys for any keyboard interaction).
-- Describe the editor tools by capability: `vim_read`, `vim_notify`, `vim_show`
-  and `lazyvim_health` are read-only; `vim_edit` changes only the buffer;
+- Describe the editor tools by capability: `vim_read`, `vim_notify` and
+  `vim_show` are read-only; `vim_edit` changes only the buffer;
   `vim_exec` and `vim_keysend` are read/write. Remove the earlier
   explicit-user-request and UI-only restrictions.
 - Allow `vim_read`, `vim_notify`, `vim_show` and `vim_edit` to use the live
