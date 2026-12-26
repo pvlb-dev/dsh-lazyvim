@@ -55,6 +55,10 @@ export function apply(ctx) {
     name: 'sidebar.right.tab.guide.entry',
     key: 'dsh-lazygit',
     locale: LOCALE_NS,
+    inject: () => ({
+      getGuideIcon: (entryKind) => ctx.sidebarRightTabs.guide?.().find((entry) => entry.kind === entryKind)?.icon,
+      hasTab: (entryKind) => ctx.sidebarRightTabs.get?.(entryKind) !== undefined,
+    }),
   }, LazyLine)), 'dsh-lazyvim: lazy line')
 
   const watches = new Map()

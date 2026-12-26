@@ -32,6 +32,7 @@ const client = await build({
   write: false,
   logLevel: 'warning',
   legalComments: 'none',
+  loader: { '.png': 'dataurl' },
   define: {
     __DSH_LAZYVIM_CSS__: JSON.stringify(css),
     'process.env.NODE_ENV': '"production"',

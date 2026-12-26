@@ -1,21 +1,47 @@
-/** Small original glyphs for the lazy line. */
+/** Brand marks and small controls for the lazy line. */
+import lazyvimMark from '../../assets/lazyvim-mark.png'
 
-export function LazyVimIcon({ size = 20 }) {
+/** The carved V plaque, embedded at build time as a small data URL. */
+export function LazyVimMark({ size = 24, className }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M5 5.5h3.2L12 16.2l3.8-10.7H19l-5.7 13h-2.6L5 5.5Z" fill="currentColor" />
-      <path d="M7.2 18.7h9.6v1.4H7.2z" fill="currentColor" opacity="0.55" />
-    </svg>
+    <img
+      src={lazyvimMark}
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden="true"
+      className={className}
+      draggable={false}
+    />
   )
 }
 
-export function LazygitIcon({ size = 20 }) {
+/** Branch glyph fallback when dsh-lazygit provides no guide icon. */
+export function LazygitIcon({ size = 24 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <circle cx="6.2" cy="5.6" r="1.9" stroke="currentColor" strokeWidth="1.6" />
       <circle cx="6.2" cy="18.4" r="1.9" stroke="currentColor" strokeWidth="1.6" />
       <circle cx="17.8" cy="10.2" r="1.9" stroke="currentColor" strokeWidth="1.6" />
       <path d="M6.2 7.5v8.8M8.1 9.5c3.6 0 4.6.7 7.8.7M17.8 12.1v1.4c0 2.6-2.1 4.7-4.7 4.7H8.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Small info glyph for the Lazygit info segment. */
+export function InfoIcon({ size = 16 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="8" cy="8" r="6.25" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="8" cy="4.8" r="0.85" fill="currentColor" />
+      <path d="M8 7.1v3.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   )
 }

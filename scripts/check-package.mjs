@@ -32,7 +32,8 @@ try {
   const files = new Map(packed.files.map((file) => [file.path, file]))
   for (const required of [
     'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
-    'cordis.patch.yml', 'icon.png', 'locale/en.json', 'locale/de.json',
+    'cordis.patch.yml', 'assets/lazyvim-icon.png', 'assets/lazyvim-mark.png', 'assets/lazyvim_hero.jpeg',
+    'locale/en.json', 'locale/de.json',
     'docs/DETAIL.md', 'docs/DETAIL.de.md', 'lib/index.js', 'lib/client.js',
     'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf',
     'LICENSES/jetbrains-mono-OFL.txt', 'LICENSES/nerd-fonts-OFL.txt',
@@ -42,7 +43,6 @@ try {
     'bin/tools/rust-analyzer/2026-12-21/linux-x64/rust-analyzer', 'bin/tools/rust-analyzer/2026-12-21/linux-arm64/rust-analyzer',
     'starter/lazy-core.tar.gz', 'starter/nvim/init.lua', 'starter/nvim/lazyvim.json',
     'starter/nvim/lazy-lock.json', 'starter/nvim/lua/plugins/local.lua',
-    'docs/assets/hero.jpeg',
   ]) {
     assert.ok(files.has(required), `missing from package: ${required}`)
   }
@@ -51,9 +51,12 @@ try {
     assert.ok(!path.startsWith('node_modules/'), 'node_modules leaked into the package')
   }
 
-  const icon = readFileSync(join(root, 'icon.png'))
-  assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'icon.png is not a PNG')
-  assert.ok(icon.length < 256 * 1024, 'icon.png exceeds the 256 KiB DSH icon limit')
+  const icon = readFileSync(join(root, 'assets/lazyvim-icon.png'))
+  assert.equal(icon.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'assets/lazyvim-icon.png is not a PNG')
+  assert.ok(icon.length < 256 * 1024, 'assets/lazyvim-icon.png exceeds the 256 KiB DSH icon limit')
+  assert.equal(packageJson.exports?.['./icon'], packageJson.icon, 'the ./icon export must match the package icon')
+  const mark = readFileSync(join(root, 'assets/lazyvim-mark.png'))
+  assert.equal(mark.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'assets/lazyvim-mark.png is not a PNG')
 
   for (const [name, entry] of Object.entries(toolsManifest.tools)) {
     for (const [key, expectedMachine] of Object.entries({ 'linux-x64': 62, 'linux-arm64': 183 })) {
@@ -86,6 +89,7 @@ try {
   assert.match(client, /id: "dsh-lazyvim"/u)
   assert.match(client, /JetBrainsMono Nerd Font/u)
   assert.match(client, /\/dsh-lazyvim\/fonts\/JetBrainsMonoNerdFont-Regular\.ttf/u)
+  assert.match(client, /data:image\/png;base64,/u)
   assert.doesNotMatch(client, /\/plugins\/dsh-lazyvim\/assets\/fonts\//u)
   assert.doesNotMatch(client, /require\("@deepseek-ai\//u, 'the Client must not require a DSH package')
 

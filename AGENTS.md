@@ -19,7 +19,7 @@ sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
 provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`, `vim_keysend` and `lazyvim_health`.
 
-The suite is the paired profile **`dsh-lazygit` + `dsh-lazyvim`**, both selected.
+The suite is the paired profile **`dsh-lazygit` 0.2.x + `dsh-lazyvim`**, both selected.
 `dsh-lazyvim` replaces the Lazygit guide card with one LazyVim | Lazygit
 capsule; it does not add a fifth guide entry or activate another bundle's row.
 `dsh-lazygit` remains usable alone. Neovim (Linux x64/arm64), fzf, fd,
@@ -131,7 +131,9 @@ Add a row the first time a task makes you read a file twice.
   xterm dependency, window holds or reconnect loop.
 - **Guide-card composition:** the suite is the paired profile; dsh-lazyvim
   replaces dsh-lazygit's guide-entry slot with one capsule. Do not add a fifth
-  guide entry.
+  guide entry. The capsule uses the V plaque for LazyVim and takes the G plaque
+  from dsh-lazygit's guide registration for its Lazygit half; keep the paired
+  Lazygit info action reachable.
 - **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
   serves images only; the regular Nerd Font is on the Host route.
 - **Seeding never overwrites.** New starter defaults apply only to fresh

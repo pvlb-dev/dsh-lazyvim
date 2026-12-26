@@ -7,7 +7,9 @@ Die Startleiste zeigt eine **LazyVim | Lazygit**-Kapsel. LazyVim öffnet ein
 normales Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten
 Profil `dsh-lazyvim` und benennt den Tab in LazyVim um. Lazygit bleibt beim
 installierten dsh-lazygit-Bundle. Das LazyVim-Profil ist die Kombination beider
-Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal.
+Bundles; dsh-lazyvim ersetzt nicht das Core-Terminal. Die Kapsel zeigt die
+V-Plakette für LazyVim, nutzt die von dsh-lazygit registrierte G-Plakette für
+die Lazygit-Hälfte und hält deren **Lazygit info**-Aktion erreichbar.
 
 ## Enthalten
 
@@ -39,8 +41,8 @@ keine stillen Dateischreibvorgänge. JetBrainsMono Nerd Font wird mitgeliefert u
 Terminal-Schriftart-Einstellung gewählt. LazyVims eigenes `:checkhealth` meldet
 fehlende optionale Sprachwerkzeuge.
 
-Das Paket braucht dsh-lazygit installiert und selektiert. Installation und
-Erststart stehen im README.
+Das Paket braucht dsh-lazygit 0.2.x installiert und selektiert. Installation
+und Erststart stehen im README.
 
 
 ## Einstellungen und Projektinfo
