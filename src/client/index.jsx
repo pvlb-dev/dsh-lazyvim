@@ -117,6 +117,7 @@ export function apply(ctx) {
     id: 'dsh-lazyvim-selection',
     order: 4,
     locale: LOCALE_NS,
+    inject: () => ({ webTerminals: ctx.webTerminals }),
   }, EditorSelectionControl)), 'dsh-lazyvim: editor selection link')
 
   ctx.effect(() => ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({

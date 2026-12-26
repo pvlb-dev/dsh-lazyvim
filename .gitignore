@@ -3,7 +3,7 @@ AGENTS.d/
 
 # build / editor noise — keep the map's claim true
 node_modules/
-dist/
+/dist/
 target/
 __pycache__/
 *.egg-info/

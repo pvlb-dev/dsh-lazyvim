@@ -1,19 +1,22 @@
 /** Composer control: attach the live LazyVim visual selection as a quote. */
 import { useEffect, useState } from 'react'
-import { loadSelection, selectionSummary, watchEditorStatus } from './selection.js'
+import { hasLiveEditorTerminal, loadSelection, selectionSummary, watchEditorStatus } from './selection.js'
 
 /**
  * @param {{
  *   sessionId: string,
  *   useInput: Function,
  *   inputActions: { insertQuote: Function },
+ *   webTerminals: { watch: Function } | undefined,
  *   t: (key: string) => string
  * }} props
  */
-export function EditorSelectionControl({ sessionId, useInput, inputActions, t }) {
+export function EditorSelectionControl({ sessionId, useInput, inputActions, webTerminals, t }) {
   const draftRev = useInput(s => s.draftRev)
   const phase = useInput(s => s.phase)
   const [live, setLive] = useState(false)
+  const [terminalsSeen, setTerminalsSeen] = useState(false)
+  const [editorTerminalLive, setEditorTerminalLive] = useState(true)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -23,6 +26,22 @@ export function EditorSelectionControl({ sessionId, useInput, inputActions, t })
     setLive(false)
     return watchEditorStatus(sessionId, setLive)
   }, [sessionId])
+
+  // A socket can outlive the terminal tab that hosts it. The terminal roster is
+  // therefore the faster, UI-local signal that the editor left the sidebar.
+  useEffect(() => {
+    if (typeof webTerminals?.watch !== 'function') return
+    const known = new Set()
+    return webTerminals.watch(sessionId, (terminals) => {
+      setTerminalsSeen(true)
+      let running = false
+      for (const info of Array.isArray(terminals) ? terminals : []) {
+        if (hasLiveEditorTerminal([info]) && typeof info.id === 'string') known.add(info.id)
+        if (info?.state === 'running' && typeof info.id === 'string' && known.has(info.id)) running = true
+      }
+      setEditorTerminalLive(running)
+    })
+  }, [sessionId, webTerminals])
 
   useEffect(() => { setMessage('') }, [draftRev])
 
@@ -51,9 +70,10 @@ export function EditorSelectionControl({ sessionId, useInput, inputActions, t })
     }
   }
 
-  if (!live && message === '') return null
+  const visible = live && (!terminalsSeen || editorTerminalLive)
+  if (!visible && message === '') return null
   return <div className="dsh-lazyvim-attach" data-composer-editor-attach>
-    {live && <button
+    {visible && <button
       type="button"
       className="dsh-lazyvim-attach-button"
       aria-label={t('attachSelection')}

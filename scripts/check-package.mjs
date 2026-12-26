@@ -42,6 +42,10 @@ try {
     'LICENSES/jetbrains-mono-OFL.txt', 'LICENSES/nerd-fonts-OFL.txt',
     'LICENSES/lazygit-MIT.txt',
     'bin/nvim/manifest.json', 'bin/nvim/0.13.0/linux-x64/bin/nvim', 'bin/nvim/0.13.0/linux-arm64/bin/nvim',
+    'bin/nvim/0.13.0/linux-x64/share/nvim/runtime/autoload/dist/vim.vim',
+    'bin/nvim/0.13.0/linux-arm64/share/nvim/runtime/autoload/dist/vim.vim',
+    'bin/nvim/0.13.0/linux-x64/share/nvim/runtime/pack/dist/opt/netrw/README.md',
+    'bin/nvim/0.13.0/linux-arm64/share/nvim/runtime/pack/dist/opt/netrw/README.md',
     'LICENSES/dsh-lazygit-Apache-2.0.txt',
     'bin/tools/manifest.json', 'bin/tools/fzf/0.76.0/linux-x64/fzf', 'bin/tools/fzf/0.76.0/linux-arm64/fzf',
     'bin/tools/fd/10.5.2/linux-x64/fd', 'bin/tools/fd/10.5.2/linux-arm64/fd',
@@ -56,6 +60,7 @@ try {
   for (const path of files.keys()) {
     assert.ok(!path.startsWith('AGENTS.d/'), 'private knowledge leaked into the package')
     assert.ok(!path.startsWith('node_modules/'), 'node_modules leaked into the package')
+    assert.ok(!path.endsWith('/nvim.log'), `stray Neovim log leaked into the package: ${path}`)
   }
 
   const icon = readFileSync(join(root, 'assets/lazyvim-icon.png'))

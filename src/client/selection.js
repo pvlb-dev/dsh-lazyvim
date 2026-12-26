@@ -85,6 +85,20 @@ export async function loadEditorStatus(sessionId, options) {
 export const EDITOR_STATUS_POLL_MS = 1000
 
 /**
+ * Whether the Web terminal roster has a running LazyVim editor terminal.
+ * Guide-launched terminals have a random terminal id and are named LazyVim;
+ * agent-started editors also use a `lazyvim-` id. This guards the composer
+ * control against a socket that outlives a closed terminal tab.
+ * @param {readonly any[] | undefined} terminals
+ * @returns {boolean}
+ */
+export function hasLiveEditorTerminal(terminals) {
+  if (!Array.isArray(terminals)) return false
+  return terminals.some((info) => info?.state === 'running'
+    && ((typeof info.id === 'string' && info.id.startsWith('lazyvim-')) || info.title === 'LazyVim'))
+}
+
+/**
  * Poll the Session's live editor status while the composer control is mounted.
  * The Host exposes socket liveness, not a change stream, so a request after
  * every interval keeps open and close in sync without a page reload.

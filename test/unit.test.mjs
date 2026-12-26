@@ -10,7 +10,7 @@ import { readiness, resolveBundledNvim, resolveBundledTools } from '../src/host/
 import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
-import { loadEditorStatus, loadSelection, selectionSummary, watchEditorStatus } from '../src/client/selection.js'
+import { hasLiveEditorTerminal, loadEditorStatus, loadSelection, selectionSummary, watchEditorStatus } from '../src/client/selection.js'
 import { createStarter } from '../src/host/starter.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
@@ -151,6 +151,15 @@ test('the composer presence polling follows the editor opening and closing', asy
   } finally {
     stop()
   }
+})
+
+test('the composer attach guard recognizes LazyVim terminals', () => {
+  assert.equal(hasLiveEditorTerminal(undefined), false)
+  assert.equal(hasLiveEditorTerminal([]), false)
+  assert.equal(hasLiveEditorTerminal([{ id: 'lazyvim-1', title: 'LazyVim', state: 'exited' }]), false)
+  assert.equal(hasLiveEditorTerminal([{ id: 'lazyvim-1', title: 'LazyVim', state: 'running' }]), true)
+  assert.equal(hasLiveEditorTerminal([{ id: 'random-id', title: 'LazyVim', state: 'running' }]), true)
+  assert.equal(hasLiveEditorTerminal([{ id: 'random-id', title: 'Terminal', state: 'running' }]), false)
 })
 
 test('the font route serves the bundled regular face', async () => {

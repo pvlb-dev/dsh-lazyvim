@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — 2026-12-27
+
+- Include the complete bundled Neovim runtime again: the `.gitignore` `dist/`
+  rule had hidden `runtime/pack/dist` and `runtime/autoload/dist` files from
+  clean checkouts, so the npm 0.3.0 tarball omitted 62 Neovim runtime files.
+  Track those files and require them in the package verifier; drop the stray
+  `nvim.log`.
+- Hide the composer Attach control when the Session has no running LazyVim
+  terminal. The socket poll alone can stay live if the terminal tab disappears
+  before the socket does.
+
 ## 0.3.0 — 2026-12-26
 
 - Make `dsh-lazyvim` self-contained: embed the dsh-lazygit Host/Client
