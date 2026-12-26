@@ -1,14 +1,8 @@
-# Bundle patch: mount the Host halves. Each Client half is declared in its
-# package.json under dsh.client and loaded for Web profiles by the DSH client
-# loader.
-#
-# dsh-lazyvim carries dsh-lazygit as a package dependency and mounts its row
-# here, so installing dsh-lazyvim brings the Lazygit half automatically. The
-# dsh-lazygit bundle remains installable alone for a Git-only profile.
+# Bundle patch: mount the Host half. The Client half is declared in package.json
+# under dsh.client and loaded for Web profiles by the DSH client loader. The
+# Lazygit provider, launcher and guide entry are compiled into this package;
+# dsh-lazygit remains an independent plugin for Git-only profiles.
 - insert:
-    - id: dsh-lazygit
-      name: dsh-lazygit
-      config: {}
     - id: dsh-lazyvim
       name: dsh-lazyvim
       config: {}

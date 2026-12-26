@@ -2,12 +2,12 @@
 
 ## 0.3.0 — unreleased
 
-- Make `dsh-lazyvim` a one-package install: `dsh-lazygit` 0.2.x is now a regular
-  dependency and its Host row is mounted by `dsh-lazyvim`, so the combined
-  LazyVim | Lazygit capsule works without installing `dsh-lazygit` separately.
-  If its plugin row is disabled, a LazyVim-only fallback card keeps the editor
-  usable. The standalone `dsh-lazygit` bundle remains available for Git-only
-  profiles.
+- Make `dsh-lazyvim` self-contained: embed the dsh-lazygit Host/Client
+  integration (0.2.2) and the pinned lazygit 0.69.0 binaries for Linux
+  x64/arm64. The combined LazyVim | Lazygit capsule and Lazygit info work
+  without the separate dsh-lazygit plugin; `dsh-lazygit` itself remains an
+  independent Git-only plugin. The LazyVim-only fallback card is gone because
+  the combined card no longer depends on another plugin.
 - Rename the tools: the read-only floating preview `vim_show` is now
   `vim_notify`; the real-file reveal `vim_reveal` is now `vim_show`. Behavior
   and parameters are unchanged.

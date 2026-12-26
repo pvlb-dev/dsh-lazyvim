@@ -8,11 +8,10 @@ import { LazyVimMark, LazygitIcon, SettingsIcon } from './icons.jsx'
  *   title?: string,
  *   description?: string,
  *   useTabInfo: Function,
- *   getGuideIcon?: (kind: string) => Function | undefined,
- *   combined?: boolean
+ *   getGuideIcon?: (kind: string) => Function | undefined
  * }} props
  */
-export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon, combined = false }) {
+export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon }) {
   const { tab } = useTabInfo()
   const open = (provider) => tab.actions.openTab(provider, { replaceTab: true })
   const openSettings = () => tab.actions.openTab('lazyvim-settings')
@@ -34,22 +33,20 @@ export function LazyLine({ t, kind, title, description, useTabInfo, getGuideIcon
           <span className="dsh-lazyvim-desc">{t('nvimIde')}</span>
         </span>
       </button>
-      {combined && (
-        <button
-          type="button"
-          className="dsh-lazyvim-segment"
-          aria-label={`${gitTitle} — ${gitDescription}`}
-          onClick={() => open('lazygit')}
-        >
-          <span className="dsh-lazyvim-icon">
-            {GuideLazygitMark === undefined ? <LazygitIcon /> : <GuideLazygitMark size={24} />}
-          </span>
-          <span className="dsh-lazyvim-text">
-            <span className="dsh-lazyvim-title">{gitTitle}</span>
-            <span className="dsh-lazyvim-desc">{gitDescription}</span>
-          </span>
-        </button>
-      )}
+      <button
+        type="button"
+        className="dsh-lazyvim-segment"
+        aria-label={`${gitTitle} — ${gitDescription}`}
+        onClick={() => open('lazygit')}
+      >
+        <span className="dsh-lazyvim-icon">
+          {GuideLazygitMark === undefined ? <LazygitIcon /> : <GuideLazygitMark size={24} />}
+        </span>
+        <span className="dsh-lazyvim-text">
+          <span className="dsh-lazyvim-title">{gitTitle}</span>
+          <span className="dsh-lazyvim-desc">{gitDescription}</span>
+        </span>
+      </button>
       <button
         type="button"
         className="dsh-lazyvim-gear"

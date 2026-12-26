@@ -13,6 +13,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const manifest = JSON.parse(readFileSync(join(root, 'bin', 'nvim', 'manifest.json'), 'utf8'))
 const toolsManifest = JSON.parse(readFileSync(join(root, 'bin', 'tools', 'manifest.json'), 'utf8'))
+const lazygitManifest = JSON.parse(readFileSync(join(root, 'bin', 'lazygit', 'manifest.json'), 'utf8'))
 const cache = mkdtempSync(join(tmpdir(), 'dsh-lazyvim-npm-cache-'))
 
 try {
@@ -27,21 +28,26 @@ try {
   const packed = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0]
   assert.equal(packed.name, packageJson.name)
   assert.equal(packed.version, packageJson.version)
-  assert.ok(packed.unpackedSize < 250 * 1024 * 1024, 'unexpected package growth')
+  assert.ok(packed.unpackedSize < 300 * 1024 * 1024, 'unexpected package growth')
 
   const files = new Map(packed.files.map((file) => [file.path, file]))
   for (const required of [
     'package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.md',
     'cordis.patch.yml', 'assets/lazyvim-icon.png', 'assets/lazyvim-mark.png', 'assets/lazyvim_hero.jpeg',
+    'assets/lazygit-mark.png',
     'assets/screenshots/co-editing.png', 'assets/screenshots/explaining-code.png', 'assets/screenshots/lazyvim-dashboard.png',
     'locale/en.json', 'locale/de.json',
     'docs/DETAIL.md', 'docs/DETAIL.de.md', 'lib/index.js', 'lib/client.js',
     'assets/fonts/JetBrainsMonoNerdFont-Regular.ttf',
     'LICENSES/jetbrains-mono-OFL.txt', 'LICENSES/nerd-fonts-OFL.txt',
+    'LICENSES/lazygit-MIT.txt',
     'bin/nvim/manifest.json', 'bin/nvim/0.13.0/linux-x64/bin/nvim', 'bin/nvim/0.13.0/linux-arm64/bin/nvim',
+    'LICENSES/dsh-lazygit-Apache-2.0.txt',
     'bin/tools/manifest.json', 'bin/tools/fzf/0.76.0/linux-x64/fzf', 'bin/tools/fzf/0.76.0/linux-arm64/fzf',
     'bin/tools/fd/10.5.2/linux-x64/fd', 'bin/tools/fd/10.5.2/linux-arm64/fd',
     'bin/tools/rust-analyzer/2026-12-21/linux-x64/rust-analyzer', 'bin/tools/rust-analyzer/2026-12-21/linux-arm64/rust-analyzer',
+    'bin/lazygit/manifest.json', 'bin/lazygit/lazygit-override.yml', 'bin/lazygit/0.69.0/LICENSE',
+    'bin/lazygit/0.69.0/linux-x64/lazygit', 'bin/lazygit/0.69.0/linux-arm64/lazygit',
     'starter/lazy-core.tar.gz', 'starter/nvim/init.lua', 'starter/nvim/lazyvim.json',
     'starter/nvim/lazy-lock.json', 'starter/nvim/lua/plugins/local.lua',
   ]) {
@@ -89,9 +95,23 @@ try {
     assert.equal(createHash('sha256').update(binary).digest('hex'), asset.binarySha256, `${key} checksum differs`)
   }
 
+  for (const [key, expectedMachine] of Object.entries({ 'linux-x64': 62, 'linux-arm64': 183 })) {
+    const asset = lazygitManifest.assets[key]
+    assert.ok(asset, `missing lazygit manifest asset ${key}`)
+    const binaryPath = `bin/lazygit/${lazygitManifest.version}/${key}/lazygit`
+    const packedFile = files.get(binaryPath)
+    assert.ok(packedFile, `missing embedded lazygit ${key}`)
+    assert.equal(packedFile.mode & 0o111, 0o111, `${binaryPath} lost its executable bit`)
+    const binary = readFileSync(join(root, binaryPath))
+    assert.equal(binary.readUInt16LE(18), expectedMachine, `${binaryPath} has the wrong ELF machine`)
+    assert.equal(createHash('sha256').update(binary).digest('hex'), asset.sha256, `${binaryPath} checksum differs`)
+  }
+
   const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
   assert.match(client, /window\.__ModuleLoader__\.load\(\{/u)
   assert.match(client, /id: "dsh-lazyvim"/u)
+  assert.match(client, /dsh-lazygit/u)
+  assert.match(client, /\/dsh-lazygit\/info/u)
   assert.match(client, /JetBrainsMono Nerd Font/u)
   assert.match(client, /\/dsh-lazyvim\/fonts\/JetBrainsMonoNerdFont-Regular\.ttf/u)
   assert.match(client, /data:image\/png;base64,/u)
@@ -101,6 +121,7 @@ try {
   const host = readFileSync(join(root, 'lib', 'index.js'), 'utf8')
   assert.match(host, /export \{[\s\S]*\bapply\b/u)
   assert.match(host, /PACKAGE_ROOT = fileURLToPath\(new URL\("\.\.\/", import\.meta\.url\)\)/u)
+  assert.match(host, /\/dsh-lazygit\/info/u)
 
   let hasLazyManager = false
   let hasLazyVim = false

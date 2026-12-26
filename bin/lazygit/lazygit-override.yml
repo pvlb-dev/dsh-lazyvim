@@ -1,0 +1,10 @@
+# dsh-lazygit pins the bundled binary and verifies its SHA-256 at runtime.
+# Keep lazygit from replacing that file through its own updater. The launcher
+# supplies this file with --override-config-file, so the user's config and the
+# repository's lazygit config still load first.
+update:
+  method: never
+  days: 0
+keybinding:
+  status:
+    checkForUpdate: []

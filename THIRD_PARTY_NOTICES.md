@@ -17,6 +17,24 @@ The default configuration under `starter/nvim/` is derived from the LazyVim
 starter. LazyVim is Apache-2.0; its licence is in
 [`LICENSES/lazyvim-Apache-2.0.txt`](LICENSES/lazyvim-Apache-2.0.txt).
 
+## Lazygit integration
+
+The Lazygit Host and Client code under `src/host/lazygit/` and
+`src/client/lazygit/` is adapted from the independent
+[dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit) plugin, version
+0.2.2. That code is Apache-2.0; its licence is in
+[`LICENSES/dsh-lazygit-Apache-2.0.txt`](LICENSES/dsh-lazygit-Apache-2.0.txt).
+
+## Lazygit 0.69.0
+
+`bin/lazygit/0.69.0/` carries the upstream Linux x64/arm64 executables. Lazygit
+is MIT-licensed, Copyright (c) 2018 Jesse Duffield; see
+[`LICENSES/lazygit-MIT.txt`](LICENSES/lazygit-MIT.txt). The upstream notice is
+also at `bin/lazygit/0.69.0/LICENSE`. Source and release assets are at
+<https://github.com/jesseduffield/lazygit/releases/tag/v0.69.0>; the archive and
+executable SHA-256 values are in
+[`bin/lazygit/manifest.json`](bin/lazygit/manifest.json).
+
 ## fzf 0.76.0
 
 `bin/tools/fzf/0.76.0/` carries the upstream Linux x64/arm64 builds. fzf is

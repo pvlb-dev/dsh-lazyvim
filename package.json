@@ -43,7 +43,6 @@
   },
   "dependencies": {
     "@msgpack/msgpack": "^3.1.2",
-    "dsh-lazygit": ">=0.2.0 <0.3.0",
     "tar": "^7.5.1"
   },
   "devDependencies": {
@@ -77,6 +76,7 @@
     "dsh-plugin",
     "deepseek-harness",
     "lazyvim",
+    "lazygit",
     "neovim",
     "editor",
     "terminal"

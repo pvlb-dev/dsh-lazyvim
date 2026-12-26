@@ -3,22 +3,25 @@
 LazyVim im vorhandenen Core-Terminal von DeepSeek Harness, mit dem Agenten am
 selben Editor.
 
-Die Startleiste zeigt eine **LazyVim | Lazygit**-Kapsel. `dsh-lazygit` 0.2.x ist
-eine Paketabhängigkeit; `dsh-lazyvim` bringt Provider und gepinntes
-Lazygit-Binary mit, ohne eine zweite Plugin-Installation. LazyVim öffnet ein
-normales Core-Terminal im Session-Workspace, startet Neovim mit dem isolierten
-Profil `dsh-lazyvim` und benennt den Tab in LazyVim um; die Lazygit-Hälfte
-öffnet den mitgelieferten Provider. Ist die dsh-lazygit-Plugin-Zeile
-deaktiviert, steht die LazyVim-Karte allein; dsh-lazyvim ersetzt nicht das
-Core-Terminal. Die Karte zeigt die V-Plakette und endet mit dem
-LazyVim-Einstellungs-Zahnrad; sie nutzt die registrierte G-Plakette und über
-die Einstellungen ist auch der **Lazygit info**-Tab erreichbar.
+Die Startleiste zeigt eine **LazyVim | Lazygit**-Kapsel. Das Paket enthält die
+dsh-lazygit-Host-/Client-Integration (0.2.2) und die gepinnten
+Lazygit-0.69.0-Binaries, also einen eigenen Lazygit-Provider ohne zweite
+Plugin-Installation. LazyVim öffnet ein normales Core-Terminal im
+Session-Workspace, startet Neovim mit dem isolierten Profil `dsh-lazyvim` und
+benennt den Tab in LazyVim um; die Lazygit-Hälfte öffnet den eingebetteten
+Provider. dsh-lazyvim ersetzt nicht das Core-Terminal. Die Karte zeigt die
+V-Plakette und endet mit dem LazyVim-Einstellungs-Zahnrad; sie nutzt die
+eingebettete G-Plakette und über die Einstellungen ist auch der **Lazygit
+info**-Tab erreichbar. Das eigenständige dsh-lazygit-Plugin bleibt ein separates
+Git-only-Produkt; wenn es neben dsh-lazyvim installiert ist, bleibt sein Bundle
+deaktiviert.
 
 ## Enthalten
 
-- `dsh-lazygit` 0.2.x als Paketabhängigkeit: Lazygit-Provider, G-Plakette,
-  gepinntes Binary und Info-Tab. Das eigenständige dsh-lazygit-Bundle bleibt
-  für ein reines Git-Profil nutzbar.
+- Die aus dsh-lazygit 0.2.2 übernommene Lazygit-Integration: Provider,
+  G-Plakette, Launcher und Info-Tab sowie gepinnte Lazygit-0.69.0-Binaries für
+  Linux x64 und arm64. Das eigenständige dsh-lazygit-Plugin bleibt ein separates
+  Git-only-Produkt.
 - Neovim 0.13.0, gepinnt für Linux x64 und arm64, mit Prüfsummen für Archiv und
   Binary. Ein kompatibles System-`nvim` ist der Fallback.
 - Der gepinnte LazyVim-Starter, der Kern und die Standard-Extra-Plugins. Profil
@@ -52,8 +55,9 @@ keine stillen Dateischreibvorgänge. JetBrainsMono Nerd Font wird mitgeliefert u
 Terminal-Schriftart-Einstellung gewählt. LazyVims eigenes `:checkhealth` meldet
 fehlende optionale Sprachwerkzeuge.
 
-`dsh-lazygit` wird als Paketabhängigkeit mitgeliefert; Nutzer installieren es
-nicht separat. Installation und Erststart stehen im README.
+`dsh-lazygit` ist keine Abhängigkeit dieses Pakets. Die Git-Hälfte ist hier
+eingebettet, und das eigenständige dsh-lazygit-Plugin ist ein eigenes Produkt.
+Installation und Erststart stehen im README.
 
 
 ## Einstellungen und Projektinfo

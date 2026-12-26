@@ -2,8 +2,7 @@
 import { de, en } from './locales.js'
 import { EditorSelectionControl } from './EditorSelectionControl.jsx'
 import { EditorTerminalOpener } from './EditorTerminalOpener.jsx'
-import { LazyVimMark } from './icons.jsx'
-import { needsOwnGuideEntry } from './guide-seat.js'
+import { apply as applyLazygit } from './lazygit/index.jsx'
 import { LazyLine } from './LazyLine.jsx'
 import { LazyVimSettings } from './LazySettings.jsx'
 import { LazyVimStarting } from './Starting.jsx'
@@ -25,6 +24,10 @@ const CSS_TEXT = __DSH_LAZYVIM_CSS__
  * @param {any} ctx - Client plugin context.
  */
 export function apply(ctx) {
+  // dsh-lazygit is a separate plugin, but its Lazygit half is part of this
+  // package: register the embedded tabs, guide entry and launcher here.
+  applyLazygit(ctx)
+
   ctx.effect(() => {
     const style = document.createElement('style')
     style.dataset.plugin = PLUGIN_ID
@@ -37,45 +40,12 @@ export function apply(ctx) {
 
   const t = ctx.locale.bind(LOCALE_NS)
 
-  ctx.effect(() => {
-    let disposeTab
-    let withOwnGuide = null
-    let reconciling = false
-    const reconcile = () => {
-      if (reconciling) return
-      const entries = ctx.sidebarRightTabs.guide?.() ?? []
-      const ownGuide = needsOwnGuideEntry(entries)
-      if (disposeTab !== undefined && ownGuide === withOwnGuide) return
-      reconciling = true
-      try {
-        disposeTab?.()
-        disposeTab = ctx.sidebarRightTabs.register({
-          id: PLUGIN_ID,
-          kind: TAB_KIND,
-          multiple: true,
-          title: () => t('title'),
-          ...(ownGuide ? {
-            guide: [{
-              id: 'open',
-              order: 70,
-              title: () => t('lazyvim'),
-              description: () => t('nvimIde'),
-              icon: LazyVimMark,
-            }],
-          } : {}),
-        })
-        withOwnGuide = ownGuide
-      } finally {
-        reconciling = false
-      }
-    }
-    reconcile()
-    const unsubscribe = ctx.sidebarRightTabs.subscribe?.(reconcile) ?? (() => {})
-    return () => {
-      unsubscribe()
-      disposeTab?.()
-    }
-  }, 'dsh-lazyvim: tab type')
+  ctx.effect(() => ctx.sidebarRightTabs.register({
+    id: PLUGIN_ID,
+    kind: TAB_KIND,
+    multiple: true,
+    title: () => t('title'),
+  }), 'dsh-lazyvim: tab type')
 
   ctx.effect(() => ctx.sidebarRightTabs.register({
     id: SETTINGS_ID,
@@ -89,16 +59,9 @@ export function apply(ctx) {
     key: 'dsh-lazygit',
     locale: LOCALE_NS,
     inject: () => ({
-      combined: true,
       getGuideIcon: (entryKind) => ctx.sidebarRightTabs.guide?.().find((entry) => entry.kind === entryKind)?.icon,
     }),
   }, LazyLine)), 'dsh-lazyvim: lazy line')
-
-  ctx.effect(() => ctx.slots.inject('sidebar.right.tab.guide.entry', () => ctx.slots.register({
-    name: 'sidebar.right.tab.guide.entry',
-    key: PLUGIN_ID,
-    locale: LOCALE_NS,
-  }, LazyLine)), 'dsh-lazyvim: standalone lazy line')
 
   const watches = new Map()
   const opening = new Set()

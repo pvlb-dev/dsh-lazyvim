@@ -11,28 +11,29 @@ import { editorPaths, sessionSocketPath } from '../src/host/paths.js'
 import { NO_EDITOR, resolveWorkspacePath } from '../src/host/tools.js'
 import { createRoutes, FONT_FILE, FONT_PATH } from '../src/host/routes.js'
 import { loadEditorStatus, loadSelection, selectionSummary, watchEditorStatus } from '../src/client/selection.js'
-import { needsOwnGuideEntry } from '../src/client/guide-seat.js'
 import { createStarter } from '../src/host/starter.js'
 import { findOpenedTerminal } from '../src/client/launcher.js'
 import { loadLaunchPlan, sanitizePlan } from '../src/client/plan.js'
+import { resolveBundledBinary } from '../src/host/lazygit/bundle.js'
 
 const PACKAGE_ROOT = new URL('../', import.meta.url).pathname
 
-test('LazyVim contributes its own guide entry only without dsh-lazygit', () => {
-  assert.equal(needsOwnGuideEntry([]), true)
-  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazygit', kind: 'lazygit' }]), false)
-  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazygit', kind: 'terminal' }]), false)
-  assert.equal(needsOwnGuideEntry([{ providerId: 'dsh-lazyvim', kind: 'lazyvim' }]), true)
-})
-
-test('dsh-lazygit is a dependency and dsh-lazyvim mounts its Host row', () => {
+test('dsh-lazygit is not an installation dependency; its Lazygit half is embedded', () => {
   const manifest = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'))
   assert.equal(manifest.peerDependencies?.['dsh-lazygit'], undefined)
   assert.equal(manifest.peerDependenciesMeta?.['dsh-lazygit'], undefined)
-  assert.ok(manifest.dependencies?.['dsh-lazygit'], 'dsh-lazygit must be a regular dependency')
+  assert.equal(manifest.dependencies?.['dsh-lazygit'], undefined)
   const patch = readFileSync(join(PACKAGE_ROOT, 'cordis.patch.yml'), 'utf8')
-  assert.match(patch, /- id: dsh-lazygit\n\s+name: dsh-lazygit/u)
   assert.match(patch, /- id: dsh-lazyvim\n\s+name: dsh-lazyvim/u)
+  assert.doesNotMatch(patch, /- id: dsh-lazygit\n/u)
+})
+
+test('the embedded lazygit 0.69.0 binaries verify for Linux x64 and arm64', () => {
+  for (const [platform, arch] of [['linux', 'x64'], ['linux', 'arm64']]) {
+    const binary = resolveBundledBinary({ packageRoot: PACKAGE_ROOT, platform, arch })
+    assert.equal(binary.available, true, `${platform}/${arch}: ${binary.reason}`)
+    assert.equal(binary.version, '0.69.0')
+  }
 })
 
 test('parseNvimVersion accepts real Neovim output', () => {

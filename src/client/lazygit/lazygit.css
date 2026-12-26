@@ -1,0 +1,162 @@
+/* The standalone Start-guide card: one Lazygit segment plus an info segment. */
+.dsh-lazygit-line {
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  border-radius: var(--dsw-radius-lg, 10px);
+  background: var(--dsw-alias-bg-layer-1, var(--dsw-alias-bg-l1, transparent));
+}
+
+.dsh-lazygit-segment {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dsh-lazygit-segment:hover,
+.dsh-lazygit-info-button:hover {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(128, 128, 128, 0.12));
+}
+
+.dsh-lazygit-segment:focus-visible,
+.dsh-lazygit-info-button:focus-visible {
+  outline: var(--dsw-focus-ring-width, 2px) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary, Highlight));
+  outline-offset: -2px;
+}
+
+.dsh-lazygit-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+
+.dsh-lazygit-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dsh-lazygit-title,
+.dsh-lazygit-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-lazygit-title {
+  color: var(--dsw-alias-label-primary, inherit);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.dsh-lazygit-desc {
+  color: var(--dsw-alias-label-tertiary, inherit);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.dsh-lazygit-info-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  border: 0;
+  border-left: 0.5px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  background: transparent;
+  color: var(--dsw-alias-label-secondary, inherit);
+  cursor: pointer;
+}
+
+/* The informational right-sidebar tab. */
+.dsh-lazygit-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.dsh-lazygit-info-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, inherit);
+}
+
+.dsh-lazygit-about {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 0.5px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.35));
+  border-radius: var(--dsw-radius-lg, 10px);
+  background: var(--dsw-alias-bg-layer-1, transparent);
+}
+
+.dsh-lazygit-about h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, inherit);
+}
+
+.dsh-lazygit-about p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+
+.dsh-lazygit-about ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+
+.dsh-lazygit-about a {
+  color: var(--dsw-alias-label-link, var(--dsw-alias-state-business-primary, inherit));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The launcher's transient tab. The terminal itself is the core terminal UI. */
+.dsh-lazygit-starting {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  padding: 24px;
+  color: var(--dsw-alias-label-secondary, inherit);
+  font-size: 13px;
+  text-align: center;
+}

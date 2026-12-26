@@ -19,13 +19,13 @@ sidebar's Start guide, using the **existing core terminal** as the editor
 surface. It links the calling Session to that editor over Neovim RPC and
 provides `vim_read`, `vim_notify`, `vim_show`, `vim_edit`, `vim_exec`, `vim_keysend` and `lazyvim_health`.
 
-The primary bundle is **`dsh-lazyvim`**. It carries **`dsh-lazygit` 0.2.x** as a
-regular package dependency and its bundle patch inserts the dsh-lazygit row, so
-installing `dsh-lazyvim` mounts both halves and the Start guide shows one
-LazyVim | Lazygit capsule. No separate dsh-lazygit install is needed.
-`dsh-lazygit` remains usable alone as the Git-only plugin. If its plugin row is
-disabled, the LazyVim tab contributes a LazyVim-only card as a fallback. Neovim
-(Linux x64/arm64), fzf, fd,
+`dsh-lazyvim` is an independent plugin. Its Lazygit half is **embedded** here:
+the Host/Client integration is adapted from dsh-lazygit 0.2.2, and lazygit
+0.69.0 is bundled for Linux x64/arm64. The Start guide shows one LazyVim |
+Lazygit capsule. `dsh-lazygit` is a separate Git-only plugin, not a dependency
+and not a required second install. Keep its bundle disabled if it is installed
+alongside this package. Neovim (Linux x64/arm64), lazygit 0.69.0,
+fzf, fd,
 rust-analyzer, the LazyVim core and the declared extra plugins are bundled and
 pinned. rustc/cargo and a C compiler stay host prerequisites. Optional language tools
 are shown through LazyVim's own health; the first open must not send the user
@@ -132,21 +132,20 @@ Add a row the first time a task makes you read a file twice.
 
 - **The core terminal owns the terminal.** Do not add a custom terminal view,
   xterm dependency, window holds or reconnect loop.
-- **Guide-card composition:** `dsh-lazyvim` carries `dsh-lazygit` and mounts its
-  row, so the default is one LazyVim | Lazygit capsule. While a dsh-lazygit
-  guide entry is present, the LazyVim tab registers no guide entry of its own
-  and replaces the dsh-lazygit guide entry. Only when that entry is absent
-  (the dependency row is disabled) does the tab contribute its own LazyVim
-  Start-guide entry (see `needsOwnGuideEntry` in
-  `src/client/guide-seat.js`). Never show both LazyVim cards at once. The
+- **Guide-card composition:** the embedded Lazygit Client registers the
+  `dsh-lazygit` guide entry and tab; the LazyVim tab registers no guide entry
+  of its own. The combined card replaces the embedded Lazygit guide card at
+  slot key `dsh-lazygit` and is always the LazyVim Start-guide entry. There is
+  no LazyVim-only fallback card. Never register a second guide entry/card. The
   capsule uses the V plaque and keeps the LazyVim settings gear; its Lazygit
-  half takes the G plaque from dsh-lazygit's guide registration and keeps the
-  paired Lazygit info reachable from settings, not as a guide-side info button.
-- **dsh-lazygit is delivered, not installed separately.** Keep it in
-  `dependencies` and keep its Host row in `cordis.patch.yml`. Installing
-  `dsh-lazyvim` must deliver the Lazygit provider and binaries like any other
-  dependency; do not turn it back into a peer or tell users to add a second
-  plugin. The standalone dsh-lazygit bundle remains for Git-only users.
+  half takes the embedded G plaque and keeps **Lazygit info** reachable from
+  settings, not as a guide-side info button.
+- **dsh-lazygit is embedded, not a dependency.** Keep the adapted Host/Client
+  code under `src/host/lazygit/` and `src/client/lazygit/`, with the lazygit
+  0.69.0 binaries under `bin/lazygit/0.69.0/`. Do not add `dsh-lazygit` to
+  `dependencies`, `peerDependencies` or `cordis.patch.yml`; the standalone
+  dsh-lazygit plugin is a separate Git-only product. `dsh-lazyvim` must install
+  and work on its own; if the standalone plugin is installed, keep it disabled.
 - **Fonts are not client-package assets.** `/plugins/<package>/assets/...`
   serves images only; the regular Nerd Font is on the Host route.
 - **dsh-plugin.org resolves the npm entry through the GitHub mirror.** The hub
@@ -176,9 +175,9 @@ Add a row the first time a task makes you read a file twice.
   keeps a backup and preserves an existing `.git`. Dotfile repositories mirror
   the config root and need the user's git credentials. Imported config runs Lua.
 - **Settings use the guide gear, not a fifth guide entry.** A new
-  `lazyvim-settings` tab kind and the gear inside the existing LazyVim
-  Start-guide card (standalone or combined) open the right-sidebar settings
-  page. Do not add a Vim-startup info float back.
+  `lazyvim-settings` tab kind and the gear inside the combined LazyVim guide
+  card open the right-sidebar settings page. Do not add a Vim-startup info
+  float back.
 - **Editor selection is a composer input control.** Register it in
   `conversation.input.right`, inside the composer card, so it hides with the
   composer. Do not put it in `conversation.composer.dock`: that seat is ambient
@@ -216,6 +215,7 @@ src/                    Host and Client sources
 starter/nvim/           isolated LazyVim starter (extras in lazyvim.json)
 starter/lazy-core.tar.gz  pinned LazyVim core + extras plugin set
 bin/nvim/               pinned Neovim trees and manifest
+bin/lazygit/            embedded lazygit 0.69.0 binaries and manifest
 scripts/                build, package checks and release notes
 test/                   unit, seed and real-Neovim tests
 lib/                    generated Host and Client bundles (committed)
@@ -231,9 +231,9 @@ npm run check
 npm run health   # live Session profile; release gate
 ```
 
-Install the local `dsh-lazyvim` checkout through the DSH plugin manager; its
-`dsh-lazygit` dependency comes with it. The Web client needs a page refresh
-after a new client bundle or plugin enable/disable is installed.
+Install the local `dsh-lazyvim` checkout through the DSH plugin manager; it
+needs no separate dsh-lazygit install. The Web client needs a page refresh after
+a new client bundle or plugin enable/disable is installed.
 Details and the smoke checklist live in `AGENTS.d/deployment.md`.
 
 ## House rule: keep this file small

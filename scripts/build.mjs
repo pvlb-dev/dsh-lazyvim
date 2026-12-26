@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const packageJson = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const css = readFileSync(join(root, 'src', 'client', 'lazyvim.css'), 'utf8')
+const lazygitCss = readFileSync(join(root, 'src', 'client', 'lazygit', 'lazygit.css'), 'utf8')
+const lazygitManifest = JSON.parse(readFileSync(join(root, 'bin', 'lazygit', 'manifest.json'), 'utf8'))
 
 const host = await build({
   entryPoints: [join(root, 'src', 'host', 'index.js')],
@@ -35,6 +37,9 @@ const client = await build({
   loader: { '.png': 'dataurl' },
   define: {
     __DSH_LAZYVIM_CSS__: JSON.stringify(css),
+    __DSH_LAZYGIT_CSS__: JSON.stringify(lazygitCss),
+    __DSH_LAZYGIT_VERSION__: JSON.stringify('0.2.2'),
+    __DSH_LAZYGIT_BUNDLED_VERSION__: JSON.stringify(lazygitManifest.version),
     'process.env.NODE_ENV': '"production"',
   },
 })

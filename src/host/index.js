@@ -1,6 +1,7 @@
 /** Host half: bundled runtime, authenticated routes, and the editor tools. */
 import { fileURLToPath } from 'node:url'
 import { editorPaths } from './paths.js'
+import { apply as applyLazygit } from './lazygit/index.js'
 import { registerRoutes } from './routes.js'
 import { createStarter } from './starter.js'
 import { registerTools } from './tools.js'
@@ -13,6 +14,8 @@ export const PACKAGE_ROOT = fileURLToPath(new URL('../', import.meta.url))
 export function apply(ctx) {
   const paths = editorPaths(process.env)
   const starter = createStarter({ packageRoot: PACKAGE_ROOT, env: process.env, paths })
+
+  applyLazygit(ctx, { packageRoot: PACKAGE_ROOT })
 
   if (typeof ctx.inject === 'function') {
     ctx.inject(['webServer', 'agents', 'workingDirectory'], (scope) => {
