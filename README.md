@@ -8,7 +8,7 @@
 
 **LazyVim in the DSH core terminal. The Session's editor and the agent share the same live buffers.**
 
-[Forgejo](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim) · [Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Settings](#settings-and-project-info) · [Development](#development)
+[Forgejo](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim) · [Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Settings](#settings-and-project-info) · [Development](#development)
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-8b5cf6?style=flat-square)](LICENSE)
 [![package](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.pvlb.dev%2Fdsh-plugins%2Fdsh-lazyvim%2Fraw%2Fbranch%2Fmaster%2Fpackage.json&query=%24.version&label=package&color=f04e6e&style=flat-square)](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases)
@@ -54,6 +54,16 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 | **Shared buffers** | Session-scoped RPC tools for reading, previewing, revealing, editing and driving the real editor. |
 | **Composer** | **Attach** inside the composer's tool row quotes the current visual selection as an atomic quote. |
 | **Profile** | Isolated at `~/.config/dsh-lazyvim`, with config export/import and dotfiles backup/restore from the settings tab. |
+
+## Screenshots
+
+<img src="assets/screenshots/co-editing.png" alt="A DSH Web Session: the chat is on the left and the Session's LazyVim editor is open on the right at src/host/tools.js." width="100%">
+
+*A Session in use: the agent points into `src/host/tools.js` while the same live buffer is open in LazyVim.*
+
+<img src="assets/screenshots/lazyvim-dashboard.png" alt="LazyVim running in the DSH core terminal with the repository explorer open and the LazyVim dashboard showing Find File, Config, Lazy Extras and Quit." width="100%">
+
+*LazyVim opens the workspace in the existing core terminal; the Explorer and dashboard are ready.*
 
 ## Requirements
 
