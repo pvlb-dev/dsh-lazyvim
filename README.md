@@ -11,7 +11,7 @@
 [Forgejo](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim) · [Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Screenshots](#screenshots) · [Settings](#settings-and-project-info) · [Development](#development)
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-8b5cf6?style=flat-square)](LICENSE)
-[![package](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.pvlb.dev%2Fdsh-plugins%2Fdsh-lazyvim%2Fraw%2Fbranch%2Fmaster%2Fpackage.json&query=%24.version&label=package&color=f04e6e&style=flat-square)](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases)
+[![master package](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.pvlb.dev%2Fdsh-plugins%2Fdsh-lazyvim%2Fraw%2Fbranch%2Fmaster%2Fpackage.json&query=%24.version&label=master%20package&color=f04e6e&style=flat-square)](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases)
 ![DSH](https://img.shields.io/badge/DSH-0.2.2%20line%20%7C%200.3.x-22d3ee?style=flat-square)
 ![Neovim](https://img.shields.io/badge/Neovim-0.13.0-57d6a0?style=flat-square)
 ![LazyVim](https://img.shields.io/badge/LazyVim-bundled-ffd166?style=flat-square)
@@ -21,29 +21,29 @@
 
 <img src="assets/lazyvim_hero.jpeg" alt="A cozy wooden cabin at night: a sleepy whale in bed under a patchwork quilt, a CRT showing LazyVim on a desk, and a sign reading DSH-LAZYVIM." width="100%">
 
+> **The short version:** the agent does not get a copy of your file. It gets the
+> real buffer, your cursor and visual selection, and a composer button to attach
+> the selection as a quote. Terminal graphics are deliberately out of scope;
+> this is a co-editing tool, not an image viewer.
+
 **dsh-lazyvim** opens **LazyVim** in DeepSeek Harness's existing core terminal,
 from the right sidebar's Start guide, and links the calling Session's agent to
 the same live buffers. You edit in the terminal you already have; the agent
 reads, reveals, changes and quotes from that exact editor over a Session-scoped
 Neovim RPC socket. No second editor, no custom terminal renderer, no tmux layer.
 
-> **The short version:** the agent does not get a copy of your file. It gets the
-> real buffer, your cursor and visual selection, and a composer button to attach
-> the selection as a quote. Terminal graphics are deliberately out of scope;
-> this is a co-editing tool, not an image viewer.
-
-**Status:** `0.2.0` is the current release with the composer editor-selection
-link; `0.3.0` is in development with the renamed `vim_notify`/`vim_show` tools
-and on-demand editor start. See [Releases](#releases) for the registry/npm state
-and maintainer approval.
+**Latest release:** `0.2.0` is the current release with the composer
+editor-selection link. **Master:** `0.3.0` (unreleased) adds the renamed
+`vim_notify`/`vim_show` tools, the settings page and on-demand editor start.
+The `master package` badge follows `master`; see [Releases](#releases) for the
+registry/npm state and maintainer approval.
 
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
 provider and its pinned binary. The core terminal owns the renderer, window
 holds, reconnect and cleanup.
 
-The agent contract is [`AGENTS.md`](AGENTS.md). Private operational knowledge
-lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
+The agent contract is [`AGENTS.md`](AGENTS.md).
 
 ## What you get
 
@@ -59,15 +59,15 @@ lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
 
 <img src="assets/screenshots/co-editing.png" alt="A DSH Web Session: the chat is on the left and the Session's LazyVim editor is open on the right at src/host/tools.js." width="100%">
 
-*A Session in use: the agent points into `src/host/tools.js` while the same live buffer is open in LazyVim.*
+**Co-editing.** The agent points into `src/host/tools.js` while the same live buffer is open in LazyVim.
 
 <img src="assets/screenshots/explaining-code.png" alt="A DSH Web Session: the agent answers 'explain pls' about src/host/tools.js while the file is open in LazyVim." width="100%">
 
-*Ask about the code: the agent explains the live buffer in the Session chat while the file stays open in the editor.*
+**Ask about the code.** The agent explains the live buffer in the Session chat while the file stays open in the editor.
 
 <img src="assets/screenshots/lazyvim-dashboard.png" alt="LazyVim running in the DSH core terminal with the repository explorer open and the LazyVim dashboard showing Find File, Config, Lazy Extras and Quit." width="100%">
 
-*LazyVim opens the workspace in the existing core terminal; the Explorer and dashboard are ready.*
+**Startscreen.** LazyVim opens the workspace in the existing core terminal; the Explorer and dashboard are ready.
 
 ## Requirements
 
@@ -99,28 +99,39 @@ The LazyVim profile is the pair **dsh-lazygit + dsh-lazyvim**; install and selec
 both. Selecting only dsh-lazyvim gives you the `lazyvim` tab type but no
 Start-guide seat, because that seat belongs to dsh-lazygit's guide entry.
 
-From the pvlb.dev Forgejo npm registry:
+### Forgejo registry
 
 ```bash
 dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazygit
 dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazyvim
 ```
 
-After the npmjs stage is approved, the public npm registry is:
+### npm registry
+
+Once the npmjs stage is approved, the public npm registry is available:
 
 ```bash
 dsh plugin --profile web add dsh-lazygit
 dsh plugin --profile web add dsh-lazyvim
 ```
 
-Reload the DSH Web page after installing. For local development, build the two
-checkouts and use **Plugins → Add plugin** or `plugin_manager` with each
-absolute directory:
+### Local development
+
+<details>
+<summary><b>Build both checkouts and add them locally</b></summary>
+
+<br>
 
 ```bash
 cd ~/Projects/dsh-lazygit && npm ci && npm run build
 cd ~/Projects/dsh-lazyvim && npm ci && npm run build
 ```
+
+Use **Plugins → Add plugin** or `plugin_manager` with each absolute directory.
+
+</details>
+
+Reload the DSH Web page after installing.
 
 The package pins Neovim 0.13.0 for Linux x64/arm64 and carries a preinstalled
 LazyVim core and extras plugin set, plus fzf, fd and rust-analyzer binaries. On
@@ -142,10 +153,10 @@ terminal to install Neovim.
 
 Open a Session and the right sidebar's Start guide. Choose **LazyVim** in the
 capsule. A core terminal tab named LazyVim opens in the Session workspace with
-`nvim --listen <socket> .` and the isolated LazyVim profile; the `.` opens the
-workspace, so LazyVim's file explorer is visible immediately. The terminal survives tab and
-Session switches and page reloads while Neovim lives; closing it ends the
-process and unlinks the Session socket lazily.
+`nvim --listen <socket> .` and the isolated LazyVim profile; the trailing `.`
+opens the workspace, so LazyVim's file explorer is visible immediately. The
+terminal survives tab and Session switches and page reloads while Neovim lives;
+closing it ends the process and unlinks the Session socket lazily.
 
 With both bundles selected, the Lazygit half opens the dsh-lazygit provider.
 dsh-lazygit alone keeps its normal standalone card.
@@ -200,18 +211,23 @@ The agent has these tools in the Session's own editor:
 
 | tool | what it does |
 |---|---|
-| `vim_read` | Read-only: active file, cursor, visual selection and bounded LSP diagnostics. Reads the live selection without changing the buffer. |
-| `vim_notify` | Read-only floating preview of a file or line range without changing the active buffer, cursor, selection or unsaved state. |
-| `vim_show` | Read-only real-file reveal: opens the file at a line/range in a **new tab** (even when already visible). The previous tab, cursor and unsaved state stay untouched; in the new tab it moves the cursor, marks the range and intentionally leaves visual/insert mode. It never edits text or saves. If no editor is live, it starts LazyVim in a new core terminal tab when the Web client is open. |
+| `vim_read` | Read-only: active file, cursor, visual selection and bounded LSP diagnostics. It never changes the buffer. |
+| `vim_notify` | Read-only floating preview of a file or line range; it leaves the active buffer, cursor, selection and unsaved state alone. |
+| `vim_show` | Read-only real-file reveal: opens the file at a line/range in a **new tab** (even when already visible). The previous tab, cursor and unsaved state stay untouched; in the new tab it moves the cursor, marks the range and intentionally leaves visual/insert mode. It never edits text or saves. |
 | `vim_edit` | Read/write buffer edit: replaces an inclusive line range, undoable in Neovim, never saving to disk. |
 | `vim_exec` | Read/write Ex command: runs an Ex command or multi-line Ex script and returns bounded output/errors. It can save, quit, run a shell and open plugin UIs. |
 | `vim_keysend` | Read/write key input: sends actual keys in Neovim key notation; mappings and the current mode apply. It can drive any keyboard interaction. |
-| `lazyvim_health` | Runs `:LazyHealth`, captures the health buffer and returns core pass/fail, warning/error totals, non-OK sections and notable findings. The full multi-thousand-line buffer is not returned; pass `section` for one section's details. |
+| `lazyvim_health` | Runs the `:LazyHealth` command and returns a filtered core/warning/error report with notable findings. |
+
+`vim_show` can start LazyVim in a new core-terminal tab when no editor is live
+and the Web client is open. `lazyvim_health` returns the filtered overview, not
+the full multi-thousand-line buffer; pass `section` to get one section's full
+findings.
 
 All tools are scoped to the calling Session and its workspace; the Vim tools
 also accept the live LazyVim config root (`~/.config/dsh-lazyvim`). A second
 Session cannot use this Session's editor. `vim_read`, `vim_notify`, `vim_edit`,
-`vim_exec` and `vim_keysend` report a missing editor; `vim_show` can start one.
+`vim_exec` and `vim_keysend` report a missing editor.
 
 While a LazyVim editor is live, the **composer's right tool row** offers
 **Attach editor selection** (short label **Attach**). It lives inside the
@@ -261,8 +277,9 @@ The repository ships the four-workflow release layout in
 
 ```bash
 # the tag must equal v<package.json version>
-git tag -s v0.1.0 -m "dsh-lazyvim v0.1.0"
-git push origin v0.1.0
+VERSION=$(node -p "require('./package.json').version")
+git tag -s "v$VERSION" -m "dsh-lazyvim v$VERSION"
+git push origin "v$VERSION"
 ```
 
 Every workflow is idempotent: an existing registry version, npmjs version or
@@ -284,6 +301,9 @@ The generated `starter/lazy-core.tar.gz` preserves the git metadata of the
 preinstalled plugin set. `bin/nvim/` contains the pinned upstream builds and
 `starter/nvim/` the isolated LazyVim config. CI runs on Forgejo Actions on
 `master` and manual dispatch; there is no `pull_request` trigger.
+
+Maintainer notes live in the separate `agentic/dsh-lazyvim` repo, cloned as
+`AGENTS.d/`; they are internal-only and not needed to install or use the plugin.
 
 ## License
 

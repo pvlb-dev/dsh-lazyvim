@@ -36,6 +36,10 @@
 - Add real screenshots to the README: the Session chat beside the live LazyVim
   editor, the agent explaining that code, and the LazyVim dashboard in the DSH
   core terminal.
+- Tighten the README: label the package badge as the master-branch version,
+  separate the latest release from `master`, split the install paths, move
+  maintainer notes to Development, compute the release tag from
+  `package.json`, and keep long tool edge cases out of the table.
 - Put the carved V plaque in the LazyVim guide button, reuse the G plaque from
   dsh-lazygit 0.2.x, and align the asset layout with that package. Raise the
   dsh-lazygit peer requirement to 0.2.x.
