@@ -1,14 +1,41 @@
+<div align="center">
+
+<img src="icon.png" alt="dsh-lazyvim icon: a carved V on a wooden plaque with a sleeping whale" width="96" height="96">
+
 # dsh-lazyvim
 
-Open **LazyVim** in DeepSeek Harness from the right sidebar's Start guide. The
-editor runs in the **existing core terminal** in the Session workspace; the
-agent is linked to the same live buffers through `vim_read`, `vim_notify`,
-`vim_show`, `vim_edit`, `vim_exec` and `vim_keysend`.
+<sup><i>or: how to co-edit with an agent in the terminal you already have</i></sup>
+
+**LazyVim in the DSH core terminal. The Session's editor and the agent share the same live buffers.**
+
+[Forgejo](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim) · [Issues](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues) · [Releases](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases) · [Install](#install) · [Use](#use) · [Development](#development)
+
+[![license](https://img.shields.io/badge/license-Apache--2.0-8b5cf6?style=flat-square)](LICENSE)
+[![package](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgit.pvlb.dev%2Fdsh-plugins%2Fdsh-lazyvim%2Fraw%2Fbranch%2Fmaster%2Fpackage.json&query=%24.version&label=package&color=f04e6e&style=flat-square)](https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/releases)
+![DSH](https://img.shields.io/badge/DSH-0.2.2%20line%20%7C%200.3.x-22d3ee?style=flat-square)
+![Neovim](https://img.shields.io/badge/Neovim-0.13.0-57d6a0?style=flat-square)
+![LazyVim](https://img.shields.io/badge/LazyVim-bundled-ffd166?style=flat-square)
+![platform](https://img.shields.io/badge/platform-linux%20x64%20%7C%20arm64-f97316?style=flat-square)
+
+</div>
+
+<img src="docs/assets/hero.jpeg" alt="A cozy wooden cabin at night: a sleepy whale in bed under a patchwork quilt, a CRT showing LazyVim on a desk, and a sign reading DSH-LAZYVIM." width="100%">
+
+**dsh-lazyvim** opens **LazyVim** in DeepSeek Harness's existing core terminal,
+from the right sidebar's Start guide, and links the calling Session's agent to
+the same live buffers. You edit in the terminal you already have; the agent
+reads, reveals, changes and quotes from that exact editor over a Session-scoped
+Neovim RPC socket. No second editor, no custom terminal renderer, no tmux layer.
+
+> **The short version:** the agent does not get a copy of your file. It gets the
+> real buffer, your cursor and visual selection, and a composer button to attach
+> the selection as a quote. Terminal graphics are deliberately out of scope;
+> this is a co-editing tool, not an image viewer.
 
 **Status:** `0.2.0` is the current release with the composer editor-selection
 link; `0.3.0` is in development with the renamed `vim_notify`/`vim_show` tools
-and on-demand editor start.
-See [Releases](#releases) for the registry/npm state and maintainer approval.
+and on-demand editor start. See [Releases](#releases) for the registry/npm state
+and maintainer approval.
 
 The Start guide gets one **LazyVim | Lazygit** capsule. LazyVim opens the
 editor; Lazygit uses the existing [dsh-lazygit](https://git.pvlb.dev/dsh-plugins/dsh-lazygit)
@@ -17,6 +44,15 @@ holds, reconnect and cleanup.
 
 The agent contract is [`AGENTS.md`](AGENTS.md). Private operational knowledge
 lives in the separate `agentic/dsh-lazyvim` repo, cloned as `AGENTS.d/`.
+
+## What you get
+
+| piece | what it is |
+|---|---|
+| **Editor** | Neovim 0.13.0 and LazyVim in the existing core terminal, with the starter, extras and bundled tools. |
+| **Shared buffers** | Session-scoped RPC tools for reading, previewing, revealing, editing and driving the real editor. |
+| **Composer** | **Attach** inside the composer's tool row quotes the current visual selection as an atomic quote. |
+| **Profile** | Isolated at `~/.config/dsh-lazyvim`, with config export/import and dotfiles backup/restore from the settings tab. |
 
 ## Requirements
 
@@ -102,6 +138,14 @@ filetype style is turned off. These are defaults in the packaged starter. An
 existing profile keeps its own options file, so merge the settings if it was
 seeded before they changed.
 
+### Co-editing loop
+
+1. Open LazyVim from the Start guide.
+2. Select the lines you want to discuss or change.
+3. Click **Attach** in the composer and send the quote with your request.
+4. The agent reads or reveals the buffer and edits it on request; review and
+   save the result in Neovim.
+
 Before a release, with LazyVim live for the Session, run `npm run health`; it
 uses the same filtered report as the agent tool and exits non-zero unless the
 core LazyVim health section and required readiness are green. Known limits of
@@ -132,27 +176,15 @@ is separate from the config's own `.git`.
 
 The agent has these tools in the Session's own editor:
 
-- `vim_read` — active file, cursor, visual selection and bounded LSP
-  diagnostics. It reads the live visual selection without changing the buffer.
-- `vim_notify` — read-only floating preview of a file or line range without
-  changing the active buffer, cursor, selection or unsaved state.
-- `vim_show` — open the real file at a line/range in a **new tab** (even when
-  the target is already visible), leaving the current tab, cursor and unsaved
-  editing state untouched; then move the cursor and mark the range. It intentionally leaves visual/insert mode; it never
-  edits text. If no editor is live, it starts LazyVim in a new core terminal tab
-  when the Web client is open.
-- `vim_edit` — replace an inclusive line range in the target buffer, never
-  saving to disk. The change is undoable in Neovim. Review and save it there.
-- `vim_exec` — run an Ex command in the live editor and return bounded output/
-  errors. It can save, quit, run a shell and open plugin UIs; use it only for
-  explicit user requests. It intentionally lifts the default never-save boundary.
-- `vim_keysend` — send actual keys (Neovim key notation) for UI-only flows
-  such as the LazyVim dashboard, Lazy, Mason and dialogs. Mappings and the
-  current mode apply; prefer `vim_exec` when an Ex equivalent exists.
-- `lazyvim_health` — run `:LazyHealth`, capture the health buffer and return a
-  compact diagnostic: core pass/fail, warning/error totals, non-OK sections and
-  notable findings. The full multi-thousand-line buffer is not returned; pass
-  `section` for one section's details.
+| tool | what it does |
+|---|---|
+| `vim_read` | Active file, cursor, visual selection and bounded LSP diagnostics. Reads the live selection without changing the buffer. |
+| `vim_notify` | Read-only floating preview of a file or line range without changing the active buffer, cursor, selection or unsaved state. |
+| `vim_show` | Opens the real file at a line/range in a **new tab** (even when already visible), leaving the current tab, cursor and unsaved state untouched; moves the cursor, marks the range and intentionally leaves visual/insert mode. It never edits text. If no editor is live, it starts LazyVim in a new core terminal tab when the Web client is open. |
+| `vim_edit` | Replaces an inclusive line range in the target buffer, never saving to disk. The change is undoable in Neovim. Review and save it there. |
+| `vim_exec` | Runs an Ex command in the live editor and returns bounded output/errors. It can save, quit, run a shell and open plugin UIs; use it only for explicit user requests. It intentionally lifts the default never-save boundary. |
+| `vim_keysend` | Sends actual keys (Neovim key notation) for UI-only flows such as the LazyVim dashboard, Lazy, Mason and dialogs. Mappings and the current mode apply; prefer `vim_exec` when an Ex equivalent exists. |
+| `lazyvim_health` | Runs `:LazyHealth`, captures the health buffer and returns core pass/fail, warning/error totals, non-OK sections and notable findings. The full multi-thousand-line buffer is not returned; pass `section` for one section's details. |
 
 All tools are scoped to the calling Session and its workspace; the Vim tools
 also accept the live LazyVim config root (`~/.config/dsh-lazyvim`). A second
@@ -169,7 +201,10 @@ without a page reload. It is a composer control, not an agent tool. The
 selection is read only when the control is clicked; there is no live cursor
 stream or follow mode.
 
-## First-run notes
+<details>
+<summary><b>First-run notes</b></summary>
+
+<br>
 
 - The pinned LazyVim core and declared extra plugins are already in the package.
   LazyVim may still fetch language servers and tools on demand and shows that
@@ -187,6 +222,8 @@ stream or follow mode.
   font. The setting applies to all terminal tabs, not a single panel; an
   explicit profile setting wins over the bundle default. No terminal DOM
   patching is involved.
+
+</details>
 
 ## Releases
 

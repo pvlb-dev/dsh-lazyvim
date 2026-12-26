@@ -27,6 +27,8 @@
   when the composer closes (and label it **Attach** there).
 - Follow the editor's open/closed state while the composer is mounted so
   **Attach** appears and disappears without a page reload.
+- Add the new plugin icon and README hero, and restyle the README around the
+  co-editing workflow with package, DSH, Neovim and platform badges.
 - Disable Lazy.nvim's luarocks support in the seeded profile (the packaged
   plugins use none) and report known DSH terminal limitations — the missing
   Kitty graphics protocol and optional image/media tools — plus Lazy's

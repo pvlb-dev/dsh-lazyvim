@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LazyVim">
-  <rect width="64" height="64" rx="14" fill="#15181f"/>
-  <path d="M12 14h9l11 27 11-27h9L35 54h-6L12 14Z" fill="#8bd5ca"/>
-  <path d="M14 52h36v3H14z" fill="#8bd5ca" opacity=".5"/>
-  <path d="M48 12l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6Z" fill="#cba6f7" opacity=".95"/>
-</svg>

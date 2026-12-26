@@ -8,7 +8,7 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg",
+    "./icon": "./icon.png",
     "./cordis.patch.yml": "./cordis.patch.yml"
   },
   "files": [
@@ -19,7 +19,7 @@
     "locale/",
     "docs/",
     "LICENSES/",
-    "icon.svg",
+    "icon.png",
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
@@ -36,7 +36,7 @@
   "bugs": {
     "url": "https://git.pvlb.dev/dsh-plugins/dsh-lazyvim/issues"
   },
-  "icon": "./icon.svg",
+  "icon": "./icon.png",
   "engines": {
     "node": ">=24.9.0",
     "dsh": ">=0.2.2-rc.5 <0.4.0-0"
