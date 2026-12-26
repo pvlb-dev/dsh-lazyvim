@@ -42,6 +42,7 @@
   `package.json`, and keep long tool edge cases out of the table.
 - Link the pvlb.dev home repository and its GitHub mirror at the top of the
   README.
+- Collapse the install instructions to one npmjs command for both plugins.
 - Put the carved V plaque in the LazyVim guide button, reuse the G plaque from
   dsh-lazygit 0.2.x, and align the asset layout with that package. Raise the
   dsh-lazygit peer requirement to 0.2.x.

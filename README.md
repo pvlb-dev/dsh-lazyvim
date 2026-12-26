@@ -102,20 +102,10 @@ The LazyVim profile is the pair **dsh-lazygit + dsh-lazyvim**; install and selec
 both. Selecting only dsh-lazyvim gives you the `lazyvim` tab type but no
 Start-guide seat, because that seat belongs to dsh-lazygit's guide entry.
 
-### Forgejo registry
+Install both plugins from npmjs in one command:
 
 ```bash
-dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazygit
-dsh plugin --profile web add --registry https://git.pvlb.dev/api/packages/dsh-plugins/npm/ dsh-lazyvim
-```
-
-### npm registry
-
-Once the npmjs stage is approved, the public npm registry is available:
-
-```bash
-dsh plugin --profile web add dsh-lazygit
-dsh plugin --profile web add dsh-lazyvim
+dsh plugin --profile web add dsh-lazygit dsh-lazyvim
 ```
 
 ### Local development
