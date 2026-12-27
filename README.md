@@ -25,10 +25,11 @@
 
 <img src="assets/lazyvim_hero.jpeg" alt="A cozy wooden cabin at night: a sleepy whale in bed under a patchwork quilt, a CRT showing LazyVim on a desk, and a sign reading DSH-LAZYVIM." width="100%">
 
-> **The short version:** the agent does not get a copy of your file. It gets the
-> real buffer, your cursor and visual selection, and a composer button to attach
-> the selection as a quote. Terminal graphics are deliberately out of scope;
-> this is a co-editing tool, not an image viewer.
+> **The short version:** LazyVim embedded in DeepSeek Harness: a full Neovim
+> IDE with LSP, Treesitter, fuzzy finding, file explorer, Git, debugging and the
+> Lazygit TUI, running in the core terminal you already use — with the agent
+> reading, showing and editing the same live buffers and a composer button to
+> quote the selection.
 
 **dsh-lazyvim** opens **LazyVim** in DeepSeek Harness's existing core terminal,
 from the right sidebar's Start guide, and links the calling Session's agent to
