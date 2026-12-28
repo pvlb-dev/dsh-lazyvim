@@ -70,7 +70,7 @@ export async function launchLazygit({
     if (current.phase === 'connected' && current.writable && current.info?.state === 'running') {
       sent = true
       try {
-        view.write(`${buildCommand(status.path, status.installHint)}\r`, false)
+        view.write(`${buildCommand(status.path, status.path ? null : status.installHint)}\r`, false)
       } catch {
         sent = false
         return

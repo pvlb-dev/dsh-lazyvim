@@ -70,7 +70,7 @@ test('the launcher renames the core terminal and sends lazygit once when it is r
 
   view.set({ phase: 'connected', writable: true, info: { state: 'running' } })
   assert.deepEqual(view.writes, [{ data: 'LAUNCH\r', typed: false }])
-  assert.deepEqual(commands, [{ path: '/opt/lazygit', hint: 'sudo pacman -S lazygit' }])
+  assert.deepEqual(commands, [{ path: '/opt/lazygit', hint: null }])
   view.set({ phase: 'connected', writable: true, info: { state: 'running' } })
   assert.equal(view.writes.length, 1, 'a reconnect must not send a second command')
   assert.equal(typeof cleanup, 'function')

@@ -277,6 +277,7 @@ test('the starter reserves a reveal launch without double-starting and exposes i
     })
     const ready = await starter.launch('session-1', { terminalId: 'lazyvim-test' })
     assert.equal(ready.body.state, 'ready')
+    assert.doesNotMatch(ready.body.command, /sudo (pacman|apt-get|dnf)/u)
     assert.deepEqual(starter.pending('session-1', 'lazyvim-test').body, ready.body)
     assert.equal(starter.pending('session-1', 'another-terminal').body.state, 'idle')
     assert.equal((await starter.launch('session-1')).body.state, 'starting')

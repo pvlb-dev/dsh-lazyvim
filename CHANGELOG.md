@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — unreleased
+
+- Keep distro-specific install hints out of healthy Neovim and Lazygit launch
+  commands. The hint is only a fallback for a missing binary; previously it was
+  always passed as an argument and could be seen in the echoed terminal command.
+
 ## 0.3.1 — 2026-12-27
 
 - Include the complete bundled Neovim runtime again: the `.gitignore` `dist/`

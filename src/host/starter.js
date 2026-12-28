@@ -98,7 +98,6 @@ export function createStarter(options) {
         socketPath: socket,
         env: paths,
         toolsPath,
-        installHint: installHint() ?? undefined,
       })
       record.body = {
         state: 'ready',
