@@ -20,6 +20,7 @@
 ![LazyVim](https://img.shields.io/badge/LazyVim-bundled-ffd166?style=flat-square)
 ![Lazygit](https://img.shields.io/badge/Lazygit-0.69.0-3fb950?style=flat-square)
 ![platform](https://img.shields.io/badge/platform-linux%20x64%20%7C%20arm64-f97316?style=flat-square)
+[![Listed on dsh-plugin.org](https://dsh-plugin.org/badges/listed.svg)](https://dsh-plugin.org/plugins/pvlb-dev/dsh-lazyvim)
 
 </div>
 
