@@ -38,10 +38,11 @@ the same live buffers. You edit in the terminal you already have; the agent
 reads, reveals, changes and quotes from that exact editor over a Session-scoped
 Neovim RPC socket. No second editor, no custom terminal renderer, no tmux layer.
 
-**Latest release:** `0.3.1` restores the complete bundled Neovim runtime and
-hides the composer Attach control when the LazyVim terminal disappears; it
-carries the `0.3.0` tools, settings, on-demand editor start and embedded
-Lazygit half with lazygit 0.69.0. **Master:** tracks changes after `0.3.1`.
+**Latest release:** `0.3.2` keeps distro-specific install hints out of healthy
+launches and fixes batched `vim_keysend` prefixes such as `gg`; it also carries
+the `0.3.1` runtime and Attach fixes and the `0.3.0` tools, settings, on-demand
+editor start and embedded Lazygit half with lazygit 0.69.0. **Master:** tracks
+changes after `0.3.2`.
 The `master package` badge follows `master`; see [Releases](#releases) for the
 registry/npm state and maintainer approval.
 

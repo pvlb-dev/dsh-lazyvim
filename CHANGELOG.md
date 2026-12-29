@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.2 — unreleased
+## 0.3.2 — 2026-12-29
 
 - Keep distro-specific install hints out of healthy Neovim and Lazygit launch
   commands. The hint is only a fallback for a missing binary; previously it was
