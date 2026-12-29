@@ -381,3 +381,39 @@ if not ok then
 end
 return vim.json.encode({ ok = true, output = result.output or "" })
 `
+
+export const KEYSEND_LUA = String.raw`
+local keys = ...
+local expanded = vim.api.nvim_replace_termcodes(keys, true, true, true)
+
+-- which-key adds prefix mappings such as "g" that consume a following key
+-- when a whole sequence is fed at once. Detach its trigger mappings while the
+-- batch is processed, then put them back.
+local triggers = package.loaded["which-key.triggers"]
+local saved = {}
+if type(triggers) == "table" and type(triggers._triggers) == "table"
+  and type(triggers.del) == "function" and type(triggers.add) == "function" then
+  local buf = vim.api.nvim_get_current_buf()
+  for _, trigger in pairs(triggers._triggers) do
+    if trigger.buf == buf or trigger.buf == 0 then
+      saved[#saved + 1] = trigger
+    end
+  end
+  for _, trigger in ipairs(saved) do
+    pcall(triggers.del, trigger)
+  end
+else
+  triggers = nil
+end
+
+local ok, err = pcall(vim.api.nvim_feedkeys, expanded, "mx", false)
+if triggers then
+  for _, trigger in ipairs(saved) do
+    pcall(triggers.add, trigger)
+  end
+end
+if not ok then
+  return vim.json.encode({ ok = false, error = tostring(err) })
+end
+return vim.json.encode({ ok = true, bytes = #expanded })
+`

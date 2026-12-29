@@ -5,6 +5,9 @@
 - Keep distro-specific install hints out of healthy Neovim and Lazygit launch
   commands. The hint is only a fallback for a missing binary; previously it was
   always passed as an argument and could be seen in the echoed terminal command.
+- Feed `vim_keysend` batches synchronously with which-key's prefix triggers
+  temporarily detached. Batched input such as `<Esc>gg50j` no longer loses the
+  `gg` to a `g` trigger; the triggers are restored before the tool returns.
 
 ## 0.3.1 — 2026-12-27
 

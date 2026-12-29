@@ -2,9 +2,9 @@
 import { existsSync, realpathSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { EDIT_LUA, EXEC_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
+import { EDIT_LUA, EXEC_LUA, KEYSEND_LUA, NOTIFY_LUA, READ_LUA, SHOW_LUA } from './lua.js'
 import { healthReport } from './health.js'
-import { isSocketLive, nvimLua, nvimRequest } from './rpc.js'
+import { isSocketLive, nvimLua } from './rpc.js'
 import { isInside, sessionSocketPath } from './paths.js'
 
 const OUTPUT = {
@@ -196,8 +196,9 @@ export async function keysendEditor({ socket, keys, signal }) {
   if (typeof keys !== 'string' || keys.length === 0) throw new Error('keys must be a non-empty string')
   if (keys.length > 8_192) throw new Error('keys is too long')
   await connect(socket, signal)
-  const bytes = await nvimRequest(socket, 'nvim_input', [keys], { signal })
-  return { keys, bytes: typeof bytes === 'number' ? bytes : null }
+  const value = await nvimLua(socket, KEYSEND_LUA, [keys], { signal })
+  if (value?.ok !== true) throw new Error(typeof value?.error === 'string' ? value.error : 'could not send keys')
+  return { keys, bytes: typeof value.bytes === 'number' ? value.bytes : null }
 }
 
 /**
